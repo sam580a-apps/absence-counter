@@ -10,39 +10,40 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Отсутствия">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#87a7d0">
+<meta name="theme-color" content="#3a4efb">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap">
 <style>
 /* Одна узкая колонка, три раздела с нижней навигацией: Главная, Поездки, Настройки. */
 :root {
-  --bg: #f4edf2; --surface: #ffffff; --fg: #0e1b48; --muted: #1f3550; --soft: #5a6b80; --line: #e6d6e0;
-  --accent: #0e1b48; --accent-fg: #ffffff; --good: #1f7a57; --bad: #b3354f; --warn: #a87a0c;
+  --bg: #f1f2f9; --surface: #ffffff; --fg: #252943; --muted: #ffffff; --soft: #5b6180; --line: #e3e5f1;
+  --accent: #3a4efb; --accent-fg: #ffffff; --good: #1f7a57; --bad: #b3354f; --warn: #8a6100; --lime: #e3ff3b; --navy: #252943;
   --font: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; background: #87a7d0; }
-html::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #87a7d0 0%, #e2cad8 55%, #f4edf2 100%); }
+html { -webkit-text-size-adjust: 100%; background: #3a4efb; }
+html::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(170deg, #3a4efb 0%, #33a4fa 100%); }
 body {
   margin: 0; background: transparent; color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.45;
   padding-top: max(24px, env(safe-area-inset-top, 0px));
-  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 body.has-off { padding-top: calc(max(24px, env(safe-area-inset-top, 0px)) + 34px); }
-main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 .mono { font-variant-numeric: tabular-nums; }
 .offline { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: var(--bad); color: #fff; font-size: 13px; text-align: center; padding: max(6px, env(safe-area-inset-top, 0px)) 12px 6px; }
-.empty-state { color: var(--muted); padding: 20px 0; text-align: center; }
+.empty-state { color: #fff; padding: 20px 0; text-align: center; }
 
-.panel { background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(14,27,72,.12); color: var(--fg); }
+.panel { background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(37,41,67,.12); color: var(--fg); }
 .panel h2 { font-size: 16px; font-weight: 600; }
 .panel h3 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
-.page { display: flex; flex-direction: column; gap: 20px; }
-.page > h2.title { font-size: 24px; font-weight: 500; color: var(--muted); }
+.page { display: flex; flex-direction: column; gap: 12px; }
+#tab-trips, #tab-settings, #sec-trips, #sec-periods { gap: 18px; }
+.page > h2.title { font-size: 24px; font-weight: 500; color: #fff; }
 .hint { font-size: 12px; color: var(--soft); }
 .setup { margin-top: 8vh; }
 .setup h1 { font-size: 26px; font-weight: 500; }
@@ -63,46 +64,66 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn { font: inherit; font-weight: 500; border-radius: 9px; padding: 11px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); flex: 1; }
+.btn.lime { background: var(--lime); border-color: var(--lime); color: var(--navy); }
 .btn.danger { color: var(--bad); }
 .btn.sm { padding: 7px 11px; font-size: 13px; }
 .btn:disabled { opacity: .55; cursor: default; }
 .msg { font-size: 13px; color: var(--bad); min-height: 1em; overflow-wrap: anywhere; }
 .msg.info { color: var(--soft); }
-.seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: rgba(255,255,255,.55); padding: 4px; border-radius: 11px; }
-.seg2 button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 500; padding: 10px 8px; border-radius: 8px; cursor: pointer; }
-.seg2 button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 2px 8px rgba(14,27,72,.12); }
+.seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: rgba(255,255,255,.25); padding: 4px; border-radius: 14px; }
+.seg2 button { border: 0; background: transparent; color: #fff; font: inherit; font-weight: 500; padding: 10px 8px; border-radius: 8px; cursor: pointer; }
+.seg2 button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 2px 8px rgba(37,41,67,.15); }
+.sheet .seg2 { background: #f1f2f9; } .sheet .seg2 button { color: var(--soft); } .sheet .seg2 button[aria-pressed="true"] { color: var(--fg); }
 
-/* статус и плитки */
-.status { display: flex; gap: 12px; align-items: flex-start; border-radius: 14px; padding: 14px 16px; background: var(--surface); box-shadow: 0 8px 24px rgba(14,27,72,.12); border-left: 6px solid var(--good); }
-.status.warn { border-left-color: #d6a117; } .status.bad { border-left-color: var(--bad); }
-.status strong { display: block; font-weight: 600; }
-.status span { color: var(--soft); font-size: 14px; }
-.tiles { display: grid; grid-template-columns: 1fr; gap: 14px; }
-.tile { background: var(--surface); border-radius: 14px; padding: 16px; box-shadow: 0 8px 24px rgba(14,27,72,.12); display: flex; flex-direction: column; gap: 8px; }
-.tile .lbl { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
-.tile .big { font-size: 38px; font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
-.tile .big small { font-size: 14px; font-weight: 400; color: var(--soft); margin-left: 8px; letter-spacing: 0; }
-.tile .sub { font-size: 13px; color: var(--soft); }
-.bar { height: 8px; border-radius: 4px; background: #eee6ec; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--good); border-radius: 4px; }
+/* главная */
+.statusrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: rgba(255,255,255,.2); color: #fff; font-size: 14px; font-weight: 600; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); flex: none; }
+.pill.warn i { background: #ffc53d; } .pill.bad i { background: #ff7a8e; }
+.card { background: #fff; border-radius: 22px; padding: 12px 16px; box-shadow: 0 10px 26px rgba(37,41,67,.16); color: var(--navy); }
+.cardhead { display: flex; justify-content: space-between; align-items: flex-start; font-size: 12px; color: var(--soft); }
+.ib { width: 44px; height: 44px; margin: -12px -12px 0 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; flex: none; }
+.ib span { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #8a90b0; color: var(--soft); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.ib.light { margin: 0 -10px 0 0; } .ib.light span { border-color: rgba(255,255,255,.8); color: #fff; }
+.ib.dark span { border-color: var(--navy); color: var(--navy); }
+.duo { display: flex; gap: 10px; }
+.duo .card { flex: 1; min-width: 0; height: 122px; display: flex; flex-direction: column; justify-content: space-between; }
+.duo .card.lime { flex: 1.25; background: var(--lime); box-shadow: none; }
+.duo .ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+.duo .ch .l { font-size: 13px; line-height: 1.25; max-width: 120px; font-weight: 500; }
+.duo .card:not(.lime) .l { color: var(--soft); font-weight: 400; }
+.big { font-size: 32px; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
+.lime .big { font-size: 38px; }
+.big small { font-size: 13px; font-weight: 400; color: var(--soft); margin-left: 5px; letter-spacing: 0; }
+.lime .big small { color: var(--navy); }
+.duo .cap { font-size: 11px; margin-top: 5px; color: var(--soft); } .lime .cap { color: var(--navy); }
+.rowsc { padding: 4px 14px; }
+.rw { display: flex; align-items: center; gap: 8px; padding: 5px 0 5px 2px; border-bottom: 1px solid #e9ebf6; }
+.rw:last-child { border-bottom: 0; }
+.rw .t { flex: 1; min-width: 0; } .rw .t b { display: block; font-size: 14px; font-weight: 500; } .rw .t span { font-size: 11px; color: var(--soft); }
+.rw .v { font-size: 20px; font-weight: 600; white-space: nowrap; } .rw .v small { font-size: 12px; font-weight: 400; color: var(--soft); margin-left: 4px; }
+.rw .ib { margin: 0 -10px 0 -4px; }
+.bar { height: 6px; border-radius: 3px; background: #e8eaf5; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #3a4efb, #33a4fa); border-radius: 3px; }
 .bar i.warn { background: #d6a117; } .bar i.bad { background: var(--bad); }
+.duo .bar { margin-top: 6px; }
+.plan-btn { width: 100%; height: 48px; border-radius: 16px; border: 0; background: #fff; color: var(--navy); font: inherit; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; cursor: pointer; }
+.setupcard { display: flex; flex-direction: column; gap: 10px; } .setupcard h2 { font-size: 20px; font-weight: 500; } .setupcard p { margin: 0; color: var(--soft); font-size: 14px; }
 
 /* шкала */
-.tl { position: relative; height: 76px; margin: 26px 0 34px; }
-.tl .track { position: absolute; left: 0; right: 0; top: 24px; height: 30px; background: #efe7ed; border-radius: 6px; }
-.tl .per { position: absolute; top: 6px; height: 10px; border-radius: 3px; }
-.per.p1 { background: #7fb8a0; } .per.p5 { background: #e0b94f; } .per.p0 { background: #c9a0b0; }
-.tl .seg { position: absolute; top: 24px; height: 30px; background: var(--accent); border-radius: 3px; }
+.tl { position: relative; height: 66px; margin: 16px 0 2px; }
+.tl .track { position: absolute; left: 0; right: 0; top: 20px; height: 18px; background: #e9ebf6; border-radius: 6px; }
+.tl .per { position: absolute; height: 5px; border-radius: 3px; }
+.per.p1 { top: 1px; background: #3a4efb; } .per.p5 { top: 7px; background: #8a93f7; } .per.p0 { top: 13px; background: #b9bed6; }
+.tl .seg { position: absolute; top: 20px; height: 18px; min-width: 3px; background: var(--navy); border-radius: 2px; }
 .seg.warn { background: #d6a117; } .seg.bad { background: var(--bad); }
 .seg.plan { opacity: .5; }
-.tl .tick { position: absolute; top: 24px; height: 40px; border-left: 1px solid rgba(14,27,72,.35); }
-.tl .tick span { position: absolute; top: 42px; left: 0; transform: translateX(-50%); font-size: 10px; color: var(--soft); white-space: nowrap; }
+.tl .tick { position: absolute; top: 20px; height: 24px; border-left: 1px solid #c5c9de; }
+.tl .tick span { position: absolute; top: 26px; left: 0; transform: translateX(-50%); font-size: 11px; color: var(--soft); white-space: nowrap; }
 .tl .tick.first span { transform: none; } .tl .tick.last span { transform: translateX(-100%); }
-.tl .today { position: absolute; top: 0; height: 58px; border-left: 2px solid var(--good); z-index: 2; }
-.tl .today span { position: absolute; top: -16px; left: 0; transform: translateX(-50%); font-size: 10px; color: var(--good); font-weight: 600; white-space: nowrap; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--soft); }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.result { border-radius: 10px; padding: 12px; font-size: 14px; background: #f4edf2; }
+.tl .today { position: absolute; top: 0; height: 42px; border-left: 2px solid #3a4efb; z-index: 2; }
+.tl .today span { position: absolute; top: -15px; left: 0; transform: translateX(-50%); font-size: 11px; color: #3a4efb; font-weight: 600; white-space: nowrap; }
+.result { border-radius: 10px; padding: 12px; font-size: 14px; background: #f1f2f9; }
 .result.ok { background: #e3f2ea; } .result.bad { background: #f7e2e7; }
 
 /* список */
@@ -120,13 +141,29 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .secret { font-family: ui-monospace, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; user-select: all; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
 .status-ok { color: var(--good); font-weight: 500; }
 
-.toast { position: fixed; left: 16px; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 40; max-width: 520px; margin: 0 auto; background: var(--accent); color: #fff; border-radius: 10px; padding: 11px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(14,27,72,.3); }
+.toast { position: fixed; left: 16px; right: 16px; top: calc(48px + env(safe-area-inset-top, 0px)); z-index: 70; max-width: 520px; margin: 0 auto; background: var(--accent); color: #fff; border-radius: 10px; padding: 11px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(37,41,67,.3); }
 .toast.bad { background: var(--bad); }
 
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid rgba(14,27,72,.08); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-.tab { flex: 1; border: 0; background: transparent; color: var(--soft); font: inherit; font-size: 11px; padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-.tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.tabbar { position: fixed; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 20; max-width: 528px; margin: 0 auto; height: 68px; border-radius: 34px; background: #fff; box-shadow: 0 12px 30px rgba(37,41,67,.28); display: flex; align-items: flex-end; padding: 0 6px 9px; }
+.tab { flex: 1; border: 0; background: transparent; color: #5e6384; font: inherit; font-size: 11px; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; min-height: 44px; justify-content: flex-end; }
+.tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-current="page"] { color: #3a4efb; font-weight: 600; }
+.tab.add { color: #3a4efb; font-weight: 600; }
+.tab .slot { position: relative; display: block; width: 22px; height: 22px; }
+.tab.add .fab { position: absolute; left: -17px; top: -32px; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #3a4efb, #33a4fa); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(58,78,251,.4), 0 0 0 5px #fff; }
+.tab.add .fab svg { width: 26px; height: 26px; stroke-width: 2.2; }
+.sheet { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet .bd { position: absolute; inset: 0; background: rgba(37,41,67,.55); }
+.sheet .pn { position: relative; width: 100%; max-width: 560px; background: #fff; border-radius: 28px 28px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px)); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; color: var(--navy); }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: #dee0ed; margin: 0 auto 2px; }
+.sheet .hd { display: flex; justify-content: space-between; align-items: center; }
+.sheet h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.sheet .x { width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; background: transparent; color: var(--soft); font-size: 22px; cursor: pointer; }
+.sheet .bigv { font-size: 40px; font-weight: 500; letter-spacing: -.02em; line-height: 1; } .sheet .bigv small { font-size: 15px; font-weight: 400; color: var(--soft); margin-left: 6px; letter-spacing: 0; }
+.sheet p { margin: 0; font-size: 15px; line-height: 1.5; color: #3c4160; }
+.sheetform { display: flex; flex-direction: column; gap: 14px; }
+.sheetsec { display: flex; flex-direction: column; gap: 14px; }
+.sheet .btn.primary { height: 52px; border-radius: 16px; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -185,30 +222,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   <div id="app" hidden>
     <!-- Главная -->
     <section id="tab-home" class="page">
-      <h2 class="title">Главная</h2>
       <div id="status"></div>
-      <div class="tiles" id="tiles"></div>
-      <div class="panel" id="tl-panel">
-        <h2>Пять лет на шкале</h2>
+      <div class="card" id="tl-panel">
+        <div class="cardhead"><span id="tl-range"></span><button type="button" class="ib" data-info="timeline" aria-label="Пояснение"><span>i</span></button></div>
         <div class="tl" id="tl"></div>
-        <div class="hint" id="tl-range"></div>
-        <div class="legend">
-          <span><i style="background:var(--accent)"></i>поездка</span>
-          <span><i style="background:#d6a117"></i>близко к лимиту</span>
-          <span><i style="background:var(--bad)"></i>дольше лимита</span>
-          <span><i style="background:#7fb8a0"></i>период ×1</span>
-          <span><i style="background:#e0b94f"></i>период ×0,5</span>
-          <span><i style="background:#c9a0b0"></i>период ×0</span>
-        </div>
       </div>
-      <div class="panel">
-        <h2>Проверить будущую поездку</h2>
-        <div class="row2">
-          <label for="p-out">Выезд<input id="p-out" type="date"></label>
-          <label for="p-in">Возвращение<input id="p-in" type="date"></label>
-        </div>
-        <div id="plan-result"></div>
-      </div>
+      <div class="page" id="tiles" style="gap:12px"></div>
+      <button type="button" class="plan-btn" id="open-plan">Проверить будущую поездку<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </section>
 
     <!-- Поездки / Периоды -->
@@ -220,22 +240,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       </div>
 
       <div id="sec-trips" class="page">
-        <form class="panel" id="trip-form" autocomplete="off">
-          <h2 id="tf-title">Добавить поездку</h2>
-          <div class="row2">
-            <label for="tf-out">Выезд<input id="tf-out" type="date"></label>
-            <label for="tf-in">Возвращение<input id="tf-in" type="date"></label>
-          </div>
-          <label class="chk" for="tf-ongoing"><input id="tf-ongoing" type="checkbox">Я ещё за границей</label>
-          <label for="tf-place">Заметка
-            <input id="tf-place" maxlength="120" placeholder="Например, Германия, к друзьям">
-          </label>
-          <div class="msg" id="tf-msg" role="status"></div>
-          <div class="actions">
-            <button class="btn primary" id="tf-submit" type="submit">Добавить</button>
-            <button class="btn" id="tf-cancel" type="button" hidden>Отмена</button>
-          </div>
-        </form>
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Все поездки</h2><span class="hint" id="tf-count"></span></div>
           <ul class="list" id="trips"></ul>
@@ -316,6 +320,55 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     </section>
   </div>
 </main>
+<div class="sheet" id="sheet" hidden>
+  <div class="bd" data-close="sheet"></div>
+  <div class="pn" role="dialog" aria-modal="true" aria-label="Добавить поездку">
+    <div class="grab"></div>
+    <div class="seg2" role="group" aria-label="Режим">
+      <button type="button" id="sh-b-trip" aria-pressed="true">Добавить поездку</button>
+      <button type="button" id="sh-b-plan" aria-pressed="false">Проверить план</button>
+    </div>
+    <div id="sh-trip">
+      <form class="sheetform" id="trip-form" autocomplete="off">
+          <h2 id="tf-title">Добавить поездку</h2>
+          <div class="row2">
+            <label for="tf-out">Выезд<input id="tf-out" type="date"></label>
+            <label for="tf-in">Возвращение<input id="tf-in" type="date"></label>
+          </div>
+          <label class="chk" for="tf-ongoing"><input id="tf-ongoing" type="checkbox">Я ещё за границей</label>
+          <label for="tf-place">Заметка
+            <input id="tf-place" maxlength="120" placeholder="Например, Германия, к друзьям">
+          </label>
+          <div class="msg" id="tf-msg" role="status"></div>
+          <div class="actions">
+            <button class="btn primary" id="tf-submit" type="submit">Добавить</button>
+            <button class="btn" id="tf-cancel" type="button">Отмена</button>
+          </div>
+        </form>
+        
+    </div>
+    <div id="sh-plan" class="sheetsec" hidden>
+      <div class="row2">
+        <label for="p-out">Выезд<input id="p-out" type="date"></label>
+        <label for="p-in">Возвращение<input id="p-in" type="date"></label>
+      </div>
+      <div id="plan-result"></div>
+      <div class="hint">Проверка ничего не сохраняет, она только показывает, уложится ли поездка в лимиты.</div>
+      <button class="btn" type="button" data-close="sheet">Закрыть</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="info" hidden>
+  <div class="bd" data-close="info"></div>
+  <div class="pn" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="grab"></div>
+    <div class="hd"><h2 id="info-title"></h2><button type="button" class="x" data-close="info" aria-label="Закрыть">✕</button></div>
+    <div class="bigv" id="info-big"></div>
+    <div class="bar" id="info-bar"><i></i></div>
+    <div id="info-text" class="sheetsec"></div>
+    <button class="btn primary" type="button" data-close="info" style="background:#252943;border-color:#252943">Понятно</button>
+  </div>
+</div>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <nav class="tabbar" id="tabbar" aria-label="Разделы" hidden>
@@ -323,8 +376,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/></svg>
     <span>Главная</span>
   </button>
+  <button class="tab add" id="tab-add" type="button">
+    <span class="slot"><span class="fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></span>
+    <span>Добавить</span>
+  </button>
   <button class="tab" data-tab="trips" type="button">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
     <span>Поездки</span>
   </button>
   <button class="tab" data-tab="settings" type="button">
@@ -563,18 +620,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   }
 
   /* ---------- главная: плитки ---------- */
+  function ib(key, mod) { return '<button type="button" class="ib' + (mod ? " " + mod : "") + '" data-info="' + key + '" aria-label="Пояснение"><span>i</span></button>'; }
   function ratioCls(r) { return r > 1 ? "bad" : (r > 0.8 ? "warn" : ""); }
   function calcNow(extra) { return C.calc(S.trips, S.periods, S.settings, extra); }
+  function bar(ratio) { return '<div class="bar"><i class="' + ratioCls(ratio) + '" style="width:' + Math.min(100, ratio * 100).toFixed(1) + '%"></i></div>'; }
 
-  function renderDashboard(r) {
-    var s = S.settings, st = $("status"), tiles = $("tiles");
-    if (!S.loaded) { st.innerHTML = ""; tiles.innerHTML = '<div class="empty-state">Загружаю данные…</div>'; return; }
-    if (!r) {
-      st.innerHTML = "";
-      tiles.innerHTML = '<div class="tile"><div class="lbl">Первый шаг</div><div class="big" style="font-size:22px">Укажите дату начала пяти лет</div><div class="sub">От неё считаются период и лимиты. Это дата начала законного проживания в Польше, с которой вы отсчитываете срок.</div><div class="actions"><button class="btn primary" id="go-settings" type="button">Указать дату</button></div></div>';
-      return;
-    }
-    var kind = "", title = "В пределах лимитов", text = "";
+  function statusInfo(r) {
+    var s = S.settings, kind = "", title = "В пределах лимитов", text = "";
     var overAct = r.totalAct > s.totalLimit || r.maxAct > s.consecLimit;
     var overAll = r.totalAll > s.totalLimit || r.maxAll > s.consecLimit;
     var near = r.totalAll > s.totalLimit * 0.8 || r.maxAll > s.consecLimit * 0.8;
@@ -584,40 +636,59 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       if (r.maxAct > s.consecLimit) rs.push("непрерывное отсутствие длилось " + nd(r.maxAct) + " при лимите " + s.consecLimit);
       text = rs.join("; ") + ".";
     } else if (overAll) {
-      kind = "warn"; title = "Запланированное превышает лимит";
+      kind = "warn"; title = "План превышает лимит";
       text = "С учётом будущих поездок вы выходите за лимит: всего " + nd(r.totalAll) + ", самая длинная поездка " + nd(r.maxAll) + ".";
-    } else if (near) {
-      kind = "warn"; title = "Близко к лимиту"; text = "Запас небольшой: осталось " + nd(Math.max(0, s.totalLimit - r.totalAll)) + " из " + s.totalLimit + ".";
-    } else if (r.done) { title = "Пять лет прошли, лимиты соблюдены"; text = "Период закончился " + fmtI(r.E) + "."; }
+    } else if (near) { kind = "warn"; title = "Близко к лимиту"; text = "Запас небольшой: осталось " + nd(Math.max(0, s.totalLimit - r.totalAll)) + " из " + s.totalLimit + "."; }
+    else if (r.done) { title = "Пять лет прошли"; text = "Период закончился " + fmtI(r.E) + ", лимиты соблюдены."; }
     else if (r.notStarted) { title = "Период ещё не начался"; text = "Начало: " + fmtI(r.S) + "."; }
     else text = "Использовано " + nd(r.totalAct) + " из " + s.totalLimit + ", самая длинная поездка " + nd(r.maxAct) + " из " + s.consecLimit + ".";
-    st.innerHTML = '<div class="status ' + kind + '" role="status"><div><strong>' + esc(title) + "</strong><span>" + esc(text) + "</span></div></div>";
+    return { kind: kind, title: title, text: text };
+  }
 
-    var inPL = Math.max(0, r.elapsed - r.totalAct), planned = r.totalAll - r.totalAct;
-    var tRatio = r.totalAll / s.totalLimit, cRatio = r.maxAll / s.consecLimit, h = "";
-    var cr = Math.floor(r.credToday);
-    h += '<div class="tile"><div class="lbl">Засчитано из пяти лет</div><div class="big mono">' + cr + "<small>из " + r.R + " дн.</small></div>"
-      + '<div class="bar"><i style="width:' + Math.min(100, r.credToday / r.R * 100).toFixed(1) + '%"></i></div>'
-      + '<div class="sub">' + (r.done ? "Срок набран " + fmtI(r.E) : (r.notStarted ? "Начало " + fmtI(r.S) : "Подача возможна с " + fmtI(r.target) + ", осталось " + nd(r.left)))
-      + (r.shift > 0 ? ". Из-за периодов с коэффициентом меньше 1 срок сдвинулся на " + nd(r.shift) : "") + ". В Польше " + nd(inPL) + ".</div></div>";
-    h += '<div class="tile"><div class="lbl">Дней вне Польши</div><div class="big mono">' + r.totalAct + "<small>из " + s.totalLimit + "</small></div>"
-      + '<div class="bar"><i class="' + ratioCls(tRatio) + '" style="width:' + Math.min(100, tRatio * 100).toFixed(1) + '%"></i></div>'
-      + '<div class="sub">' + (s.totalLimit - r.totalAll >= 0 ? "Осталось " + nd(s.totalLimit - r.totalAll) : "Превышение на " + nd(r.totalAll - s.totalLimit))
-      + (planned > 0 ? " с учётом запланированных (" + planned + ")" : "") + "." + (r.overlapAll > 0 ? " Даты, общие для нескольких поездок (" + r.overlapAll + "), считаются один раз." : "") + "</div></div>";
-    h += '<div class="tile"><div class="lbl">Самое долгое отсутствие подряд</div><div class="big mono">' + r.maxAct + "<small>из " + s.consecLimit + "</small></div>"
-      + '<div class="bar"><i class="' + ratioCls(cRatio) + '" style="width:' + Math.min(100, cRatio * 100).toFixed(1) + '%"></i></div>'
-      + '<div class="sub">' + (r.maxAll > r.maxAct ? "С учётом планов: " + nd(r.maxAll) + "." : "Поездки с общей датой или идущие встык считаются одним отсутствием.") + "</div></div>";
-    h += '<div class="tile"><div class="lbl">Можно уехать сейчас</div><div class="big mono">' + (r.done ? "—" : r.canNow) + "<small>" + (r.done ? "" : dn(r.canNow)) + "</small></div>"
-      + '<div class="sub">' + (r.done ? "Период закончился." : "Максимум подряд при текущем запасе, считая день выезда и день возвращения.") + "</div></div>";
-    var yrNum = iso(r.yearEnd).slice(0, 4);
-    h += '<div class="tile"><div class="lbl">До конца ' + yrNum + ' года</div><div class="big mono">' + (r.done ? "—" : r.canYear) + "<small>" + (r.done ? "" : dn(r.canYear)) + "</small></div>"
-      + '<div class="sub">' + (r.done ? "Период закончился." : "До 31.12." + yrNum + " осталось " + nd(r.daysToYearEnd) + ". "
-      + (r.canYear < r.daysToYearEnd ? "Выезжать можно не больше " + nd(r.canYear) + ", дальше упрёмся в общий лимит." : "Общего запаса хватает на любой выезд в этом году.")
-      + " Лимита «на календарный год» в законе нет, считается остаток за пять лет, и в один выезд не больше " + s.consecLimit + ".") + "</div></div>";
-    var perY = Math.floor(r.perYear);
-    h += '<div class="tile"><div class="lbl">В среднем в год</div><div class="big mono">' + (r.done ? "—" : perY) + "<small>" + (r.done ? "" : "дн. в год") + "</small></div>"
-      + '<div class="sub">' + (r.done ? "Период закончился." : "Если до подачи ещё " + r.yearsLeft.toFixed(1).replace(".", ",") + " года, а общего запаса " + Math.max(0, r.freeTotal) + " " + dn(Math.max(0, r.freeTotal))
-      + ", то в среднем можно выезжать около " + perY + " " + dn(perY) + " в год или " + Math.floor(r.perYear / 12) + " в месяц.") + "</div></div>";
+  function infoData(key) {
+    var r = S.lastR, s = S.settings; if (!r) return null;
+    var planned = r.totalAll - r.totalAct, inPL = Math.max(0, r.elapsed - r.totalAct), yrNum = iso(r.yearEnd).slice(0, 4), perY = Math.floor(r.perYear);
+    switch (key) {
+      case "status": var si = statusInfo(r); return { title: si.title, text: [si.text] };
+      case "timeline": return { title: "Шкала пяти лет", text: ["Тёмные отрезки это поездки. Жёлтые близки к лимиту подряд, красные его превышают, бледные ещё запланированы. Линия показывает сегодняшний день.", "Полоски сверху это особые периоды: синяя засчитывается целиком, фиолетовая наполовину, серая не засчитывается."] };
+      case "credit": return { title: "Засчитано из пяти лет", big: Math.floor(r.credToday), small: "из " + r.R + " дн.", pct: r.credToday / r.R * 100,
+        text: [(r.done ? "Срок набран " + fmtI(r.E) : (r.notStarted ? "Начало " + fmtI(r.S) : "Подача возможна с " + fmtI(r.target) + ", осталось " + nd(r.left))) + (r.shift > 0 ? ". Из-за периодов с коэффициентом меньше 1 срок сдвинулся на " + nd(r.shift) : "") + ".", "В Польше " + nd(inPL) + "."] };
+      case "total": return { title: "Дней вне Польши", big: r.totalAct, small: "из " + s.totalLimit, pct: r.totalAll / s.totalLimit * 100,
+        text: ["Считаются все дни за пределами Польши внутри пяти лет, включая день выезда и день возвращения.", (s.totalLimit - r.totalAll >= 0 ? "Осталось " + nd(s.totalLimit - r.totalAll) : "Превышение на " + nd(r.totalAll - s.totalLimit)) + (planned > 0 ? " с учётом запланированных (" + planned + ")" : "") + "." + (r.overlapAll > 0 ? " Даты, общие для нескольких поездок (" + r.overlapAll + "), считаются один раз." : "")] };
+      case "consec": return { title: "Дольше всего подряд", big: r.maxAct, small: "из " + s.consecLimit, pct: r.maxAll / s.consecLimit * 100,
+        text: ["Поездки с общей датой или идущие встык (возвращение 23.03, выезд 24.03) считаются одним отсутствием.", r.maxAll > r.maxAct ? "С учётом планов: " + nd(r.maxAll) + "." : "Запланированных поездок, которые удлиняют отсутствие, нет."] };
+      case "canNow": return { title: "Можно уехать сейчас", big: r.done ? "—" : r.canNow, small: r.done ? "" : dn(r.canNow),
+        text: [r.done ? "Период закончился." : "Максимум подряд при текущем запасе, считая день выезда и день возвращения. Берётся наименьшее из трёх: лимит подряд (" + s.consecLimit + "), остаток общего лимита (" + Math.max(0, r.freeTotal) + ") и дней до конца периода."] };
+      case "year": return { title: "До конца " + yrNum + " года", big: r.done ? "—" : r.canYear, small: r.done ? "" : dn(r.canYear),
+        text: [r.done ? "Период закончился." : "До 31.12." + yrNum + " осталось " + nd(r.daysToYearEnd) + ". " + (r.canYear < r.daysToYearEnd ? "Выезжать можно не больше " + nd(r.canYear) + ", дальше упрёмся в общий лимит." : "Общего запаса хватает на любой выезд в этом году."), "Лимита «на календарный год» в законе нет, считается остаток за пять лет, и в один выезд не больше " + s.consecLimit + "."] };
+      case "peryear": return { title: "В среднем в год", big: r.done ? "—" : perY, small: r.done ? "" : "дн. в год",
+        text: [r.done ? "Период закончился." : "Если до подачи ещё " + r.yearsLeft.toFixed(1).replace(".", ",") + " года, а общего запаса " + Math.max(0, r.freeTotal) + " " + dn(Math.max(0, r.freeTotal)) + ", то в среднем можно выезжать около " + perY + " " + dn(perY) + " в год или " + Math.floor(r.perYear / 12) + " в месяц."] };
+    }
+    return null;
+  }
+
+  function renderDashboard(r) {
+    var s = S.settings, st = $("status"), tiles = $("tiles");
+    S.lastR = r; $("open-plan").hidden = !r;
+    if (!S.loaded) { st.innerHTML = ""; tiles.innerHTML = '<div class="empty-state">Загружаю данные…</div>'; return; }
+    if (!r) {
+      st.innerHTML = "";
+      tiles.innerHTML = '<div class="card setupcard"><h2>Укажите дату начала пяти лет</h2><p>От неё считаются период и лимиты. Это дата начала законного проживания в Польше, с которой вы отсчитываете срок.</p><div class="actions"><button class="btn primary" id="go-settings" type="button">Указать дату</button></div></div>';
+      return;
+    }
+    var si = statusInfo(r);
+    st.innerHTML = '<div class="statusrow"><span class="pill ' + si.kind + '"><i></i>' + esc(si.title) + (si.kind ? "" : " · " + r.totalAct + " из " + s.totalLimit) + "</span>" + ib("status", "light") + "</div>";
+    var d = r.done, yrNum = iso(r.yearEnd).slice(0, 4), perY = Math.floor(r.perYear);
+    var tRatio = r.totalAll / s.totalLimit, cRatio = r.maxAll / s.consecLimit;
+    var h = '<div class="duo"><div class="card lime"><div class="ch"><span class="l">Можно уехать сейчас</span>' + ib("canNow", "dark") + '</div><div><div class="big">' + (d ? "—" : r.canNow) + "<small>" + (d ? "" : dn(r.canNow)) + '</small></div><div class="cap">максимум подряд</div></div></div>'
+      + '<div class="card"><div class="ch"><span class="l">Вне Польши</span>' + ib("total") + '</div><div><div class="big">' + r.totalAct + "<small>из " + s.totalLimit + "</small></div>" + bar(tRatio) + "</div></div></div>";
+    function row(label, cap, val, small, key) { return '<div class="rw"><div class="t"><b>' + label + "</b><span>" + cap + '</span></div><div class="v">' + val + "<small>" + small + "</small></div>" + ib(key) + "</div>"; }
+    h += '<div class="card rowsc">'
+      + row("Засчитано из пяти лет", d ? "срок набран" : (r.notStarted ? "начало " + fmtI(r.S) : "подача с " + fmtI(r.target)), Math.floor(r.credToday), "из " + r.R, "credit")
+      + row("Дольше всего подряд", "встык идущие — одно отсутствие", r.maxAct, "из " + s.consecLimit, "consec")
+      + row("До конца " + yrNum, d ? "период закончился" : "осталось до 31.12: " + nd(r.daysToYearEnd), d ? "—" : r.canYear, d ? "" : "дн.", "year")
+      + row("В среднем в год", d ? "период закончился" : "около " + Math.floor(r.perYear / 12) + " в месяц", d ? "—" : perY, d ? "" : "дн.", "peryear")
+      + "</div>";
     tiles.innerHTML = h;
   }
 
@@ -625,7 +696,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     var s = S.settings, el = $("tl");
     $("tl-panel").hidden = !r;
     if (!r) { el.innerHTML = ""; return; }
-    $("tl-range").textContent = "Период: " + fmt(s.start) + " – " + fmtI(r.E) + ". Подписи на шкале показывают годовщины начала.";
+    $("tl-range").textContent = "Пять лет: " + fmt(s.start) + " – " + fmtI(r.E);
     var h = '<div class="track"></div>', k, ticks = [];
     for (k = 0; k <= 9; k++) { var ai = addYears(s.start, k); if (ai > r.E + 1 - r.N * 0.07) break; ticks.push(ai); }
     ticks.push(r.E + 1);
@@ -677,7 +748,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     var items = S.trips.slice().sort(function (a, b) { return a.out < b.out ? 1 : (a.out > b.out ? -1 : 0); });
     $("tf-count").textContent = items.length ? countWord(items.length) : "";
     var ul = $("trips");
-    if (!items.length) { ul.innerHTML = '<li class="empty">' + (S.loaded ? "Пока нет ни одной поездки. Добавьте первую выше или загрузите историю в настройках, в разделе «Данные»." : "Загружаю…") + "</li>"; return; }
+    if (!items.length) { ul.innerHTML = '<li class="empty">' + (S.loaded ? "Пока нет ни одной поездки. Добавьте первую кнопкой «+» внизу или загрузите историю в настройках, в разделе «Данные»." : "Загружаю…") + "</li>"; return; }
     var byId = {}; if (r) r.per.forEach(function (p) { byId[p.tr.id] = p; });
     var t = todayIdx();
     ul.innerHTML = items.map(function (tr) {
@@ -697,7 +768,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   }
   function resetTripForm() {
     S.editT = null; $("tf-out").value = ""; $("tf-in").value = ""; $("tf-place").value = ""; $("tf-ongoing").checked = false; $("tf-in").disabled = false;
-    $("tf-title").textContent = "Добавить поездку"; $("tf-submit").textContent = "Добавить"; $("tf-cancel").hidden = true;
+    $("tf-title").textContent = "Добавить поездку"; $("tf-submit").textContent = "Добавить";
   }
   function overlapWith(out, inn, exceptId) {
     var a = idx(out), b = inn ? idx(inn) : todayIdx();
@@ -708,7 +779,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     })[0];
   }
   $("tf-ongoing").addEventListener("change", function () { $("tf-in").disabled = this.checked; if (this.checked) $("tf-in").value = ""; });
-  $("tf-cancel").onclick = function () { resetTripForm(); say("tf-msg", ""); };
+  $("tf-cancel").onclick = function () { resetTripForm(); say("tf-msg", ""); closeSheet(); };
   $("trip-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     var out = $("tf-out").value, inn = $("tf-in").value, ongoing = $("tf-ongoing").checked, place = $("tf-place").value.trim();
@@ -729,7 +800,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     if (!ok) return;
     var i = S.trips.findIndex(function (t) { return t.id === rec.id; });
     if (i >= 0) S.trips[i] = rec; else S.trips.push(rec);
-    resetTripForm(); saveCache(); renderAll();
+    resetTripForm(); closeSheet(); saveCache(); renderAll();
   });
   $("trips").addEventListener("click", async function (e) {
     var b = e.target.closest("button[data-act]"); if (!b) return;
@@ -747,7 +818,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       S.editT = id; $("tf-out").value = tr.out; $("tf-in").value = tr.in || ""; $("tf-place").value = tr.place || "";
       $("tf-ongoing").checked = !!tr.ongoing; $("tf-in").disabled = !!tr.ongoing;
       $("tf-title").textContent = "Изменить поездку"; $("tf-submit").textContent = "Сохранить"; $("tf-cancel").hidden = false; say("tf-msg", "");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      openSheet("trip");
     }
   });
 
@@ -928,6 +999,34 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     } catch (e) { say("data-msg", "Нет связи с сервером. Повторите позже."); }
     $("imp-go").disabled = false;
   };
+
+  /* ---------- шторки: «+» и подсказки «i» ---------- */
+  function lockScroll() { document.body.style.overflow = (!$("sheet").hidden || !$("info").hidden) ? "hidden" : ""; }
+  function sheetTab(t) {
+    $("sh-trip").hidden = t !== "trip"; $("sh-plan").hidden = t !== "plan";
+    $("sh-b-trip").setAttribute("aria-pressed", String(t === "trip")); $("sh-b-plan").setAttribute("aria-pressed", String(t === "plan"));
+    if (t === "plan") renderPlanner();
+  }
+  function openSheet(t) { $("info").hidden = true; $("sheet").hidden = false; sheetTab(t); lockScroll(); }
+  function closeSheet() { $("sheet").hidden = true; lockScroll(); }
+  function showInfo(key) {
+    var d = infoData(key); if (!d) return;
+    $("info-title").textContent = d.title;
+    $("info-big").hidden = d.big == null; $("info-big").innerHTML = d.big == null ? "" : esc(d.big) + (d.small ? "<small>" + esc(d.small) + "</small>" : "");
+    $("info-bar").hidden = d.pct == null; if (d.pct != null) $("info-bar").firstChild.style.width = Math.max(0, Math.min(100, d.pct)).toFixed(1) + "%";
+    $("info-text").innerHTML = d.text.filter(Boolean).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
+    $("info").hidden = false; lockScroll();
+  }
+  $("tab-add").onclick = function () { resetTripForm(); say("tf-msg", ""); openSheet("trip"); };
+  $("open-plan").onclick = function () { openSheet("plan"); };
+  $("sh-b-trip").onclick = function () { sheetTab("trip"); };
+  $("sh-b-plan").onclick = function () { sheetTab("plan"); };
+  document.addEventListener("click", function (e) {
+    var ic = e.target.closest("[data-info]"); if (ic) { showInfo(ic.getAttribute("data-info")); return; }
+    var cl = e.target.closest("[data-close]");
+    if (cl) { if (cl.getAttribute("data-close") === "info") { $("info").hidden = true; lockScroll(); } else { if (S.editT) resetTripForm(); closeSheet(); } }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("info").hidden = true; closeSheet(); } });
 
   /* ---------- отрисовка ---------- */
   function renderAll() {
