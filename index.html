@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Счётчик отсутствий</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Отсутствия">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#87a7d0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap">
+<style>
+/* Одна узкая колонка, три раздела с нижней навигацией: Главная, Поездки, Настройки. */
+:root {
+  --bg: #f4edf2; --surface: #ffffff; --fg: #0e1b48; --muted: #1f3550; --soft: #5a6b80; --line: #e6d6e0;
+  --accent: #0e1b48; --accent-fg: #ffffff; --good: #1f7a57; --bad: #b3354f; --warn: #a87a0c;
+  --font: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; background: #87a7d0; }
+html::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #87a7d0 0%, #e2cad8 55%, #f4edf2 100%); }
+body {
+  margin: 0; background: transparent; color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.45;
+  padding-top: max(24px, env(safe-area-inset-top, 0px));
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body.has-off { padding-top: calc(max(24px, env(safe-area-inset-top, 0px)) + 34px); }
+main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+.mono { font-variant-numeric: tabular-nums; }
+.offline { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: var(--bad); color: #fff; font-size: 13px; text-align: center; padding: max(6px, env(safe-area-inset-top, 0px)) 12px 6px; }
+.empty-state { color: var(--muted); padding: 20px 0; text-align: center; }
+
+.panel { background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(14,27,72,.12); color: var(--fg); }
+.panel h2 { font-size: 16px; font-weight: 600; }
+.panel h3 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.page { display: flex; flex-direction: column; gap: 20px; }
+.page > h2.title { font-size: 24px; font-weight: 500; color: var(--muted); }
+.hint { font-size: 12px; color: var(--soft); }
+.setup { margin-top: 8vh; }
+.setup h1 { font-size: 26px; font-weight: 500; }
+.setup p { color: var(--soft); margin: 0; }
+.setup ol { margin: 0; padding-left: 20px; color: var(--soft); display: flex; flex-direction: column; gap: 4px; }
+
+label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--soft); min-width: 0; }
+label.chk { flex-direction: row; align-items: center; gap: 10px; font-size: 14px; color: var(--fg); }
+input, select, textarea { font: inherit; font-size: 16px; color: var(--fg); background: #fff; border: 1px solid #dccbd6; border-radius: 9px; padding: 10px 12px; width: 100%; min-width: 0; }
+input[type="checkbox"] { width: 22px; height: 22px; padding: 0; accent-color: var(--accent); }
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; max-width: 100%; min-height: 44px; text-align: left; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+input:disabled { opacity: .5; }
+textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 380px) { .row2 { grid-template-columns: 1fr; } }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 500; border-radius: 9px; padding: 11px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); flex: 1; }
+.btn.danger { color: var(--bad); }
+.btn.sm { padding: 7px 11px; font-size: 13px; }
+.btn:disabled { opacity: .55; cursor: default; }
+.msg { font-size: 13px; color: var(--bad); min-height: 1em; overflow-wrap: anywhere; }
+.msg.info { color: var(--soft); }
+.seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: rgba(255,255,255,.55); padding: 4px; border-radius: 11px; }
+.seg2 button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 500; padding: 10px 8px; border-radius: 8px; cursor: pointer; }
+.seg2 button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 2px 8px rgba(14,27,72,.12); }
+
+/* статус и плитки */
+.status { display: flex; gap: 12px; align-items: flex-start; border-radius: 14px; padding: 14px 16px; background: var(--surface); box-shadow: 0 8px 24px rgba(14,27,72,.12); border-left: 6px solid var(--good); }
+.status.warn { border-left-color: #d6a117; } .status.bad { border-left-color: var(--bad); }
+.status strong { display: block; font-weight: 600; }
+.status span { color: var(--soft); font-size: 14px; }
+.tiles { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.tile { background: var(--surface); border-radius: 14px; padding: 16px; box-shadow: 0 8px 24px rgba(14,27,72,.12); display: flex; flex-direction: column; gap: 8px; }
+.tile .lbl { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.tile .big { font-size: 38px; font-weight: 300; line-height: 1.05; letter-spacing: -.02em; }
+.tile .big small { font-size: 14px; font-weight: 400; color: var(--soft); margin-left: 8px; letter-spacing: 0; }
+.tile .sub { font-size: 13px; color: var(--soft); }
+.bar { height: 8px; border-radius: 4px; background: #eee6ec; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--good); border-radius: 4px; }
+.bar i.warn { background: #d6a117; } .bar i.bad { background: var(--bad); }
+
+/* шкала */
+.tl { position: relative; height: 76px; margin: 26px 0 34px; }
+.tl .track { position: absolute; left: 0; right: 0; top: 24px; height: 30px; background: #efe7ed; border-radius: 6px; }
+.tl .per { position: absolute; top: 6px; height: 10px; border-radius: 3px; }
+.per.p1 { background: #7fb8a0; } .per.p5 { background: #e0b94f; } .per.p0 { background: #c9a0b0; }
+.tl .seg { position: absolute; top: 24px; height: 30px; background: var(--accent); border-radius: 3px; }
+.seg.warn { background: #d6a117; } .seg.bad { background: var(--bad); }
+.seg.plan { opacity: .5; }
+.tl .tick { position: absolute; top: 24px; height: 40px; border-left: 1px solid rgba(14,27,72,.35); }
+.tl .tick span { position: absolute; top: 42px; left: 0; transform: translateX(-50%); font-size: 10px; color: var(--soft); white-space: nowrap; }
+.tl .tick.first span { transform: none; } .tl .tick.last span { transform: translateX(-100%); }
+.tl .today { position: absolute; top: 0; height: 58px; border-left: 2px solid var(--good); z-index: 2; }
+.tl .today span { position: absolute; top: -16px; left: 0; transform: translateX(-50%); font-size: 10px; color: var(--good); font-weight: 600; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--soft); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.result { border-radius: 10px; padding: 12px; font-size: 14px; background: #f4edf2; }
+.result.ok { background: #e3f2ea; } .result.bad { background: #f7e2e7; }
+
+/* список */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item .d { font-weight: 500; } .item .n { text-align: right; white-space: nowrap; }
+.item .p { color: var(--soft); font-size: 13px; overflow-wrap: anywhere; }
+.item .act { display: flex; gap: 6px; justify-content: flex-end; }
+.item .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: #efe7ed; color: var(--muted); }
+.chip.ok { background: #e3f2ea; color: var(--good); } .chip.warn { background: #f8efd2; color: var(--warn); } .chip.bad { background: #f7e2e7; color: var(--bad); } .chip.acc { background: #dde6f4; color: var(--fg); }
+.empty { color: var(--soft); padding: 14px 0; text-align: center; }
+.qr { width: 200px; height: 200px; max-width: 100%; background: #fff; border-radius: 10px; padding: 8px; align-self: center; border: 1px solid var(--line); }
+.secret { font-family: ui-monospace, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; user-select: all; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
+.status-ok { color: var(--good); font-weight: 500; }
+
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 40; max-width: 520px; margin: 0 auto; background: var(--accent); color: #fff; border-radius: 10px; padding: 11px 14px; font-size: 14px; box-shadow: 0 8px 24px rgba(14,27,72,.3); }
+.toast.bad { background: var(--bad); }
+
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid rgba(14,27,72,.08); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.tab { flex: 1; border: 0; background: transparent; color: var(--soft); font: inherit; font-size: 11px; padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+.tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="offline" id="offline" hidden role="status">Нет подключения к сети. Данные можно смотреть, но сохранять изменения нельзя.</div>
+<main>
+  <section id="loading" class="empty-state">Загружаю…</section>
+
+  <section id="login" class="setup panel" hidden>
+    <h1>Счётчик отсутствий</h1>
+    <p>Войдите, чтобы увидеть свои поездки и лимиты.</p>
+    <label for="login-email">Email
+      <input id="login-email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+    </label>
+    <label for="login-pass">Пароль
+      <input id="login-pass" type="password" autocomplete="current-password">
+    </label>
+    <div class="msg" id="login-msg" role="status"></div>
+    <div class="actions"><button class="btn primary" id="login-go" type="button">Войти</button></div>
+  </section>
+
+  <section id="mfa" class="setup panel" hidden>
+    <h1>Код подтверждения</h1>
+    <p>Введите 6-значный код из приложения-аутентификатора.</p>
+    <label for="mfa-code">Код
+      <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+    </label>
+    <div class="msg" id="mfa-msg" role="status"></div>
+    <div class="actions">
+      <button class="btn primary" id="mfa-go" type="button">Подтвердить</button>
+      <button class="btn" id="mfa-out" type="button">Выйти</button>
+    </div>
+  </section>
+
+  <section id="enroll" class="setup panel" hidden>
+    <h1>Двойная защита</h1>
+    <p>Для входа нужен одноразовый код из приложения. Это настраивается один раз.</p>
+    <ol>
+      <li>Установите на телефон приложение-аутентификатор (Google Authenticator, Microsoft Authenticator или 1Password).</li>
+      <li>В приложении добавьте аккаунт и отсканируйте QR-код ниже. Если не получается, введите ключ вручную.</li>
+      <li>Введите 6 цифр, которые покажет приложение.</li>
+    </ol>
+    <img class="qr" id="enroll-qr" alt="QR-код для аутентификатора">
+    <div class="secret" id="enroll-secret"></div>
+    <div class="hint">Ключ сохраните в менеджер паролей: он понадобится, если вы потеряете телефон.</div>
+    <label for="enroll-code">Код из приложения
+      <input id="enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+    </label>
+    <div class="msg" id="enroll-msg" role="status"></div>
+    <div class="actions">
+      <button class="btn primary" id="enroll-go" type="button">Подтвердить и войти</button>
+      <button class="btn" id="enroll-out" type="button">Выйти</button>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+    <!-- Главная -->
+    <section id="tab-home" class="page">
+      <h2 class="title">Главная</h2>
+      <div id="status"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="panel" id="tl-panel">
+        <h2>Пять лет на шкале</h2>
+        <div class="tl" id="tl"></div>
+        <div class="hint" id="tl-range"></div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>поездка</span>
+          <span><i style="background:#d6a117"></i>близко к лимиту</span>
+          <span><i style="background:var(--bad)"></i>дольше лимита</span>
+          <span><i style="background:#7fb8a0"></i>период ×1</span>
+          <span><i style="background:#e0b94f"></i>период ×0,5</span>
+          <span><i style="background:#c9a0b0"></i>период ×0</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Проверить будущую поездку</h2>
+        <div class="row2">
+          <label for="p-out">Выезд<input id="p-out" type="date"></label>
+          <label for="p-in">Возвращение<input id="p-in" type="date"></label>
+        </div>
+        <div id="plan-result"></div>
+      </div>
+    </section>
+
+    <!-- Поездки / Периоды -->
+    <section id="tab-trips" class="page" hidden>
+      <h2 class="title">Поездки</h2>
+      <div class="seg2" role="group" aria-label="Раздел">
+        <button type="button" id="sub-trips" aria-pressed="true">Поездки</button>
+        <button type="button" id="sub-periods" aria-pressed="false">Периоды</button>
+      </div>
+
+      <div id="sec-trips" class="page">
+        <form class="panel" id="trip-form" autocomplete="off">
+          <h2 id="tf-title">Добавить поездку</h2>
+          <div class="row2">
+            <label for="tf-out">Выезд<input id="tf-out" type="date"></label>
+            <label for="tf-in">Возвращение<input id="tf-in" type="date"></label>
+          </div>
+          <label class="chk" for="tf-ongoing"><input id="tf-ongoing" type="checkbox">Я ещё за границей</label>
+          <label for="tf-place">Заметка
+            <input id="tf-place" maxlength="120" placeholder="Например, Германия, к друзьям">
+          </label>
+          <div class="msg" id="tf-msg" role="status"></div>
+          <div class="actions">
+            <button class="btn primary" id="tf-submit" type="submit">Добавить</button>
+            <button class="btn" id="tf-cancel" type="button" hidden>Отмена</button>
+          </div>
+        </form>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Все поездки</h2><span class="hint" id="tf-count"></span></div>
+          <ul class="list" id="trips"></ul>
+        </div>
+      </div>
+
+      <div id="sec-periods" class="page" hidden>
+        <form class="panel" id="per-form" autocomplete="off">
+          <h2 id="pf-title">Добавить особый период</h2>
+          <div class="hint">Например, виза или учёба. Коэффициент показывает, сколько из этого времени идёт в зачёт пяти лет.</div>
+          <div class="row2">
+            <label for="pf-from">Начало<input id="pf-from" type="date"></label>
+            <label for="pf-to">Конец<input id="pf-to" type="date"></label>
+          </div>
+          <label class="chk" for="pf-ongoing"><input id="pf-ongoing" type="checkbox">Период ещё идёт</label>
+          <div class="row2">
+            <label for="pf-kind">Тип
+              <select id="pf-kind"><option value="visa">Виза / ВНЖ</option><option value="study">Учёба</option><option value="other">Другое</option></select>
+            </label>
+            <label for="pf-weight">Засчитывается
+              <select id="pf-weight"><option value="1">Целиком (×1)</option><option value="0.5">Половина (×0,5)</option><option value="0">Не идёт (×0)</option></select>
+            </label>
+          </div>
+          <label for="pf-label">Заметка
+            <input id="pf-label" maxlength="120" placeholder="Например, финская виза">
+          </label>
+          <div class="msg" id="pf-msg" role="status"></div>
+          <div class="actions">
+            <button class="btn primary" id="pf-submit" type="submit">Добавить период</button>
+            <button class="btn" id="pf-cancel" type="button" hidden>Отмена</button>
+          </div>
+        </form>
+        <div class="panel">
+          <h2>Все периоды</h2>
+          <ul class="list" id="periods"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Настройки -->
+    <section id="tab-settings" class="page" hidden>
+      <h2 class="title">Настройки</h2>
+
+      <div class="panel">
+        <h3>Пять лет и лимиты</h3>
+        <label for="s-start">Дата начала пяти лет<input id="s-start" type="date"></label>
+        <div class="row2">
+          <label for="s-consec">Лимит подряд, дней<input id="s-consec" type="number" inputmode="numeric" min="1" max="1000"></label>
+          <label for="s-total">Лимит всего, дней<input id="s-total" type="number" inputmode="numeric" min="1" max="2000"></label>
+        </div>
+        <div class="hint">Месяц считается как 30 дней: 6 месяцев это 180 дней, 10 месяцев это 300.</div>
+        <div class="msg" id="s-msg" role="status"></div>
+        <div class="actions"><button class="btn primary" id="s-save" type="button">Сохранить</button></div>
+      </div>
+
+      <div class="panel">
+        <h3>Безопасность</h3>
+        <div class="status-ok">Двойная защита включена</div>
+        <label for="pw-new">Новый пароль<input id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
+        <label for="pw-rep">Повторите пароль<input id="pw-rep" type="password" autocomplete="new-password" minlength="8"></label>
+        <div class="msg" id="pw-msg" role="status"></div>
+        <div class="actions"><button class="btn" id="pw-go" type="button">Сменить пароль</button></div>
+      </div>
+
+      <div class="panel">
+        <h3>Данные</h3>
+        <div class="actions">
+          <button class="btn" id="exp-go" type="button">Скопировать резервную копию</button>
+          <button class="btn" id="imp-toggle" type="button">Импорт</button>
+        </div>
+        <textarea id="data-box" hidden aria-label="Данные в формате JSON" spellcheck="false"></textarea>
+        <div class="actions" id="imp-actions" hidden><button class="btn primary" id="imp-go" type="button">Импортировать</button></div>
+        <div class="hint">Импорт добавляет данные к уже существующим, повторяющиеся поездки и периоды пропускаются.</div>
+        <div class="msg" id="data-msg" role="status"></div>
+      </div>
+
+      <div class="actions"><button class="btn danger" id="logout" type="button">Выйти из аккаунта</button></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<nav class="tabbar" id="tabbar" aria-label="Разделы" hidden>
+  <button class="tab" data-tab="home" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/></svg>
+    <span>Главная</span>
+  </button>
+  <button class="tab" data-tab="trips" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span>Поездки</span>
+  </button>
+  <button class="tab" data-tab="settings" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    <span>Настройки</span>
+  </button>
+</nav>
+
+<script src="vendor/supabase.js"></script>
+<script src="calc.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://dgtowejjetrtwoetqpks.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_HrD_asOEpiBRwTSQXWUTtg_Q6QicL0T";
+  var C = window.ACCalc;
+  var idx = C.idx, iso = C.iso, valid = C.valid, fmt = C.fmt, fmtI = C.fmtI, fmtShort = C.fmtShort, todayIdx = C.todayIdx, addYears = C.addYears, dn = C.dn, nd = C.nd, tripKind = C.tripKind;
+  var $ = function (id) { return document.getElementById(id); };
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+  var S = { uid: null, settings: { start: "", consecLimit: 180, totalLimit: 300 }, trips: [], periods: [], loaded: false,
+            tab: "home", sub: "trips", editT: null, editP: null, delT: null, delP: null, enrollId: null, replaceTimer: null };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+  }
+  function say(id, text, info) { var m = $(id); m.textContent = text || ""; m.className = "msg" + (info ? " info" : ""); }
+  var toastTimer = null;
+  function toast(text, bad) {
+    var t = $("toast"); t.textContent = text; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 3800);
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ---------- локальная копия (только для просмотра без сети) ---------- */
+  function cacheKey() { return "ac.v1." + S.uid; }
+  function saveCache() { lsSet(cacheKey(), JSON.stringify({ settings: S.settings, trips: S.trips, periods: S.periods })); }
+  function loadCache() {
+    var raw = lsGet(cacheKey());
+    if (!raw) return false;
+    try {
+      var o = JSON.parse(raw);
+      S.settings = Object.assign({ start: "", consecLimit: 180, totalLimit: 300 }, o.settings || {});
+      S.trips = o.trips || []; S.periods = o.periods || []; S.loaded = true; return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- экраны ---------- */
+  function showScreen(name) {
+    ["loading", "login", "mfa", "enroll"].forEach(function (n) { $(n).hidden = n !== name; });
+    $("app").hidden = name !== "app"; $("tabbar").hidden = name !== "app";
+  }
+  function paintOnline() {
+    var off = !navigator.onLine;
+    $("offline").hidden = !off; document.body.classList.toggle("has-off", off);
+  }
+  window.addEventListener("online", function () { paintOnline(); if (S.uid) pull(); });
+  window.addEventListener("offline", paintOnline);
+
+  function setTab(t) {
+    S.tab = t;
+    ["home", "trips", "settings"].forEach(function (n) { $("tab-" + n).hidden = n !== t; });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
+      if (b.getAttribute("data-tab") === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) { b.onclick = function () { setTab(b.getAttribute("data-tab")); }; });
+  function setSub(s) {
+    S.sub = s;
+    $("sec-trips").hidden = s !== "trips"; $("sec-periods").hidden = s !== "periods";
+    $("sub-trips").setAttribute("aria-pressed", String(s === "trips")); $("sub-periods").setAttribute("aria-pressed", String(s === "periods"));
+  }
+  $("sub-trips").onclick = function () { setSub("trips"); };
+  $("sub-periods").onclick = function () { setSub("periods"); };
+
+  /* ---------- вход и двойная защита ---------- */
+  $("login-email").value = lsGet("ac.email") || "";
+  $("login-go").onclick = async function () {
+    var email = $("login-email").value.trim(), pass = $("login-pass").value;
+    if (!email || !pass) { say("login-msg", "Введите email и пароль."); return; }
+    $("login-go").disabled = true; say("login-msg", "Вхожу…", true);
+    try {
+      var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+      if (r.error) {
+        var m = r.error.message || "";
+        if (/invalid/i.test(m)) say("login-msg", "Неверный email или пароль.");
+        else if (!navigator.onLine || /fetch|network/i.test(m)) say("login-msg", "Нет сети. Подключитесь к интернету и повторите.");
+        else say("login-msg", "Не удалось войти: " + m);
+      } else { lsSet("ac.email", email); $("login-pass").value = ""; say("login-msg", ""); await start(r.data.session); }
+    } catch (e) { say("login-msg", "Нет сети. Подключитесь к интернету и повторите."); }
+    $("login-go").disabled = false;
+  };
+  $("login-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("login-go").click(); });
+
+  async function verifiedFactors() { var f = await sb.auth.mfa.listFactors(); return (f && f.data && f.data.totp) || []; }
+  /* "ok" - сессия подтверждена кодом, "verify" - нужен код, "enroll" - у пользователя ещё нет аутентификатора */
+  async function mfaGate() {
+    var r = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    var a = r && r.data;
+    if (a && a.currentLevel === "aal2") return "ok";
+    var t = await verifiedFactors();
+    return t.length ? "verify" : "enroll";
+  }
+  async function needMfa() {
+    try { var r = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); var a = r && r.data; return !!(a && a.currentLevel !== "aal2"); }
+    catch (e) { return false; }
+  }
+
+  $("mfa-go").onclick = async function () {
+    var code = $("mfa-code").value.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(code)) { say("mfa-msg", "Введите 6 цифр из приложения."); return; }
+    $("mfa-go").disabled = true; say("mfa-msg", "Проверяю…", true);
+    try {
+      var t = await verifiedFactors();
+      if (!t.length) say("mfa-msg", "Не найден аутентификатор. Выйдите и войдите заново.");
+      else {
+        var r = await sb.auth.mfa.challengeAndVerify({ factorId: t[0].id, code: code });
+        if (r.error) say("mfa-msg", "Неверный или просроченный код. Попробуйте ещё раз.");
+        else {
+          $("mfa-code").value = ""; say("mfa-msg", "");
+          var g = await sb.auth.getSession();
+          if (g.data && g.data.session) await start(g.data.session); else showScreen("login");
+        }
+      }
+    } catch (e) { say("mfa-msg", "Нет сети. Повторите позже."); }
+    $("mfa-go").disabled = false;
+  };
+  $("mfa-code").addEventListener("keydown", function (e) { if (e.key === "Enter") $("mfa-go").click(); });
+  async function doSignOut() {
+    if (S.uid) lsDel(cacheKey());
+    S.uid = null; S.loaded = false; S.trips = []; S.periods = [];
+    try { await sb.auth.signOut(); } catch (e) {}
+    showScreen("login");
+  }
+  $("mfa-out").onclick = function () { say("mfa-msg", ""); doSignOut(); };
+  $("enroll-out").onclick = function () { say("enroll-msg", ""); doSignOut(); };
+
+  async function beginEnroll() {
+    showScreen("enroll"); say("enroll-msg", "Готовлю QR-код…", true);
+    $("enroll-qr").removeAttribute("src"); $("enroll-secret").textContent = ""; $("enroll-code").value = "";
+    try {
+      var f = await sb.auth.mfa.listFactors();
+      var all = (f && f.data && f.data.all) || [];
+      for (var i = 0; i < all.length; i++) if (all[i].status === "unverified") await sb.auth.mfa.unenroll({ factorId: all[i].id });
+      var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Счётчик отсутствий " + Date.now().toString(36) });
+      if (r.error) say("enroll-msg", "Не удалось начать настройку: " + r.error.message);
+      else {
+        S.enrollId = r.data.id; $("enroll-qr").src = r.data.totp.qr_code; $("enroll-secret").textContent = r.data.totp.secret; say("enroll-msg", "");
+      }
+    } catch (e) { say("enroll-msg", "Нет сети. Подключитесь к интернету и обновите страницу."); }
+  }
+  $("enroll-go").onclick = async function () {
+    var code = $("enroll-code").value.replace(/\s/g, "");
+    if (!S.enrollId) { say("enroll-msg", "Подождите, QR-код ещё готовится."); return; }
+    if (!/^\d{6}$/.test(code)) { say("enroll-msg", "Введите 6 цифр из приложения."); return; }
+    $("enroll-go").disabled = true;
+    try {
+      var r = await sb.auth.mfa.challengeAndVerify({ factorId: S.enrollId, code: code });
+      if (r.error) say("enroll-msg", "Неверный или просроченный код. Попробуйте ещё раз.");
+      else {
+        S.enrollId = null; say("enroll-msg", ""); $("enroll-secret").textContent = ""; $("enroll-qr").removeAttribute("src");
+        var g = await sb.auth.getSession();
+        if (g.data && g.data.session) await start(g.data.session); else showScreen("login");
+      }
+    } catch (e) { say("enroll-msg", "Нет сети. Повторите позже."); }
+    $("enroll-go").disabled = false;
+  };
+  $("enroll-code").addEventListener("keydown", function (e) { if (e.key === "Enter") $("enroll-go").click(); });
+  $("logout").onclick = function () { doSignOut(); };
+
+  /* ---------- загрузка данных ---------- */
+  async function fetchAll(table, cols, order) {
+    var out = [], from = 0, page = 1000;
+    for (;;) {
+      var r = await sb.from(table).select(cols).order(order, { ascending: true }).range(from, from + page - 1);
+      if (r.error) throw r.error;
+      out = out.concat(r.data || []);
+      if (!r.data || r.data.length < page) break;
+      from += page;
+    }
+    return out;
+  }
+  var pulling = false;
+  async function pull() {
+    if (!S.uid || pulling || !navigator.onLine) return;
+    pulling = true;
+    var uid = S.uid;
+    try {
+      /* Без подтверждения кодом сервер вернёт пустые списки без ошибки, поэтому проверяем заранее, чтобы не затереть локальную копию. */
+      if (await needMfa()) { S.uid = null; showScreen("mfa"); return; }
+      var st = await sb.from("ac_settings").select("start_date,consec_limit,total_limit").maybeSingle();
+      if (st.error) throw st.error;
+      var trips = await fetchAll("ac_trips", "id,out_date,in_date,ongoing,place", "out_date");
+      var pers = await fetchAll("ac_periods", "id,from_date,to_date,ongoing,weight,kind,label", "from_date");
+      if (uid !== S.uid) return;
+      S.settings = { start: (st.data && st.data.start_date) || "", consecLimit: (st.data && st.data.consec_limit) || 180, totalLimit: (st.data && st.data.total_limit) || 300 };
+      S.trips = trips.map(function (t) { return { id: t.id, out: t.out_date, in: t.in_date || "", ongoing: !!t.ongoing, place: t.place || "" }; });
+      S.periods = pers.map(function (p) { return { id: p.id, from: p.from_date, to: p.to_date || "", ongoing: !!p.ongoing, weight: Number(p.weight), kind: p.kind || "other", label: p.label || "" }; });
+      S.loaded = true; saveCache(); renderAll();
+    } catch (e) {
+      if (!S.loaded) { $("status").innerHTML = '<div class="status bad"><div><strong>Не удалось загрузить данные</strong><span>' + esc(e.message || "Проверьте подключение и обновите страницу.") + '</span></div></div>'; }
+      else toast("Не удалось обновить данные с сервера.", true);
+    } finally { pulling = false; }
+  }
+
+  /* запись: только при наличии сети */
+  async function write(fn, okText) {
+    if (!navigator.onLine) { toast("Нет подключения к сети. Изменения сохранить нельзя.", true); return false; }
+    try {
+      var r = await fn();
+      if (r && r.error) { toast("Не сохранилось: " + (r.error.message || "ошибка сервера"), true); return false; }
+      if (okText) toast(okText);
+      return true;
+    } catch (e) { toast("Нет связи с сервером. Повторите позже.", true); return false; }
+  }
+
+  async function start(session) {
+    var uid = session.user.id;
+    S.uid = null;
+    if (navigator.onLine) {
+      var gate;
+      try { gate = await mfaGate(); } catch (e) { gate = "ok"; }
+      if (gate === "verify") { showScreen("mfa"); return; }
+      if (gate === "enroll") { beginEnroll(); return; }
+    }
+    S.uid = uid; lsSet("ac.uid", uid);
+    S.loaded = false; S.trips = []; S.periods = []; S.settings = { start: "", consecLimit: 180, totalLimit: 300 };
+    loadCache();
+    showScreen("app"); paintOnline(); setTab("home"); setSub("trips"); renderAll();
+    pull();
+  }
+
+  /* ---------- главная: плитки ---------- */
+  function ratioCls(r) { return r > 1 ? "bad" : (r > 0.8 ? "warn" : ""); }
+  function calcNow(extra) { return C.calc(S.trips, S.periods, S.settings, extra); }
+
+  function renderDashboard(r) {
+    var s = S.settings, st = $("status"), tiles = $("tiles");
+    if (!S.loaded) { st.innerHTML = ""; tiles.innerHTML = '<div class="empty-state">Загружаю данные…</div>'; return; }
+    if (!r) {
+      st.innerHTML = "";
+      tiles.innerHTML = '<div class="tile"><div class="lbl">Первый шаг</div><div class="big" style="font-size:22px">Укажите дату начала пяти лет</div><div class="sub">От неё считаются период и лимиты. Это дата начала законного проживания в Польше, с которой вы отсчитываете срок.</div><div class="actions"><button class="btn primary" id="go-settings" type="button">Указать дату</button></div></div>';
+      return;
+    }
+    var kind = "", title = "В пределах лимитов", text = "";
+    var overAct = r.totalAct > s.totalLimit || r.maxAct > s.consecLimit;
+    var overAll = r.totalAll > s.totalLimit || r.maxAll > s.consecLimit;
+    var near = r.totalAll > s.totalLimit * 0.8 || r.maxAll > s.consecLimit * 0.8;
+    if (overAct) {
+      kind = "bad"; title = "Лимит нарушен"; var rs = [];
+      if (r.totalAct > s.totalLimit) rs.push("всего вне Польши " + nd(r.totalAct) + " при лимите " + s.totalLimit);
+      if (r.maxAct > s.consecLimit) rs.push("непрерывное отсутствие длилось " + nd(r.maxAct) + " при лимите " + s.consecLimit);
+      text = rs.join("; ") + ".";
+    } else if (overAll) {
+      kind = "warn"; title = "Запланированное превышает лимит";
+      text = "С учётом будущих поездок вы выходите за лимит: всего " + nd(r.totalAll) + ", самая длинная поездка " + nd(r.maxAll) + ".";
+    } else if (near) {
+      kind = "warn"; title = "Близко к лимиту"; text = "Запас небольшой: осталось " + nd(Math.max(0, s.totalLimit - r.totalAll)) + " из " + s.totalLimit + ".";
+    } else if (r.done) { title = "Пять лет прошли, лимиты соблюдены"; text = "Период закончился " + fmtI(r.E) + "."; }
+    else if (r.notStarted) { title = "Период ещё не начался"; text = "Начало: " + fmtI(r.S) + "."; }
+    else text = "Использовано " + nd(r.totalAct) + " из " + s.totalLimit + ", самая длинная поездка " + nd(r.maxAct) + " из " + s.consecLimit + ".";
+    st.innerHTML = '<div class="status ' + kind + '" role="status"><div><strong>' + esc(title) + "</strong><span>" + esc(text) + "</span></div></div>";
+
+    var inPL = Math.max(0, r.elapsed - r.totalAct), planned = r.totalAll - r.totalAct;
+    var tRatio = r.totalAll / s.totalLimit, cRatio = r.maxAll / s.consecLimit, h = "";
+    var cr = Math.floor(r.credToday);
+    h += '<div class="tile"><div class="lbl">Засчитано из пяти лет</div><div class="big mono">' + cr + "<small>из " + r.R + " дн.</small></div>"
+      + '<div class="bar"><i style="width:' + Math.min(100, r.credToday / r.R * 100).toFixed(1) + '%"></i></div>'
+      + '<div class="sub">' + (r.done ? "Срок набран " + fmtI(r.E) : (r.notStarted ? "Начало " + fmtI(r.S) : "Подача возможна с " + fmtI(r.target) + ", осталось " + nd(r.left)))
+      + (r.shift > 0 ? ". Из-за периодов с коэффициентом меньше 1 срок сдвинулся на " + nd(r.shift) : "") + ". В Польше " + nd(inPL) + ".</div></div>";
+    h += '<div class="tile"><div class="lbl">Дней вне Польши</div><div class="big mono">' + r.totalAct + "<small>из " + s.totalLimit + "</small></div>"
+      + '<div class="bar"><i class="' + ratioCls(tRatio) + '" style="width:' + Math.min(100, tRatio * 100).toFixed(1) + '%"></i></div>'
+      + '<div class="sub">' + (s.totalLimit - r.totalAll >= 0 ? "Осталось " + nd(s.totalLimit - r.totalAll) : "Превышение на " + nd(r.totalAll - s.totalLimit))
+      + (planned > 0 ? " с учётом запланированных (" + planned + ")" : "") + "." + (r.overlapAll > 0 ? " Даты, общие для нескольких поездок (" + r.overlapAll + "), считаются один раз." : "") + "</div></div>";
+    h += '<div class="tile"><div class="lbl">Самое долгое отсутствие подряд</div><div class="big mono">' + r.maxAct + "<small>из " + s.consecLimit + "</small></div>"
+      + '<div class="bar"><i class="' + ratioCls(cRatio) + '" style="width:' + Math.min(100, cRatio * 100).toFixed(1) + '%"></i></div>'
+      + '<div class="sub">' + (r.maxAll > r.maxAct ? "С учётом планов: " + nd(r.maxAll) + "." : "Поездки с общей датой или идущие встык считаются одним отсутствием.") + "</div></div>";
+    h += '<div class="tile"><div class="lbl">Можно уехать сейчас</div><div class="big mono">' + (r.done ? "—" : r.canNow) + "<small>" + (r.done ? "" : dn(r.canNow)) + "</small></div>"
+      + '<div class="sub">' + (r.done ? "Период закончился." : "Максимум подряд при текущем запасе, считая день выезда и день возвращения.") + "</div></div>";
+    var yrNum = iso(r.yearEnd).slice(0, 4);
+    h += '<div class="tile"><div class="lbl">До конца ' + yrNum + ' года</div><div class="big mono">' + (r.done ? "—" : r.canYear) + "<small>" + (r.done ? "" : dn(r.canYear)) + "</small></div>"
+      + '<div class="sub">' + (r.done ? "Период закончился." : "До 31.12." + yrNum + " осталось " + nd(r.daysToYearEnd) + ". "
+      + (r.canYear < r.daysToYearEnd ? "Выезжать можно не больше " + nd(r.canYear) + ", дальше упрёмся в общий лимит." : "Общего запаса хватает на любой выезд в этом году.")
+      + " Лимита «на календарный год» в законе нет, считается остаток за пять лет, и в один выезд не больше " + s.consecLimit + ".") + "</div></div>";
+    var perY = Math.floor(r.perYear);
+    h += '<div class="tile"><div class="lbl">В среднем в год</div><div class="big mono">' + (r.done ? "—" : perY) + "<small>" + (r.done ? "" : "дн. в год") + "</small></div>"
+      + '<div class="sub">' + (r.done ? "Период закончился." : "Если до подачи ещё " + r.yearsLeft.toFixed(1).replace(".", ",") + " года, а общего запаса " + Math.max(0, r.freeTotal) + " " + dn(Math.max(0, r.freeTotal))
+      + ", то в среднем можно выезжать около " + perY + " " + dn(perY) + " в год или " + Math.floor(r.perYear / 12) + " в месяц.") + "</div></div>";
+    tiles.innerHTML = h;
+  }
+
+  function renderTimeline(r) {
+    var s = S.settings, el = $("tl");
+    $("tl-panel").hidden = !r;
+    if (!r) { el.innerHTML = ""; return; }
+    $("tl-range").textContent = "Период: " + fmt(s.start) + " – " + fmtI(r.E) + ". Подписи на шкале показывают годовщины начала.";
+    var h = '<div class="track"></div>', k, ticks = [];
+    for (k = 0; k <= 9; k++) { var ai = addYears(s.start, k); if (ai > r.E + 1 - r.N * 0.07) break; ticks.push(ai); }
+    ticks.push(r.E + 1);
+    ticks.forEach(function (i, n) {
+      var pos = (i - r.S) / r.N * 100;
+      h += '<div class="tick' + (n === 0 ? " first" : (n === ticks.length - 1 ? " last" : "")) + '" style="left:' + pos.toFixed(3) + '%"><span>' + iso(i).slice(0, 4) + "</span></div>";
+    });
+    S.periods.forEach(function (pr) {
+      if (!valid(pr.from)) return;
+      var fa = idx(pr.from), fb = (pr.ongoing || !valid(pr.to)) ? Math.max(r.t, fa) : idx(pr.to);
+      var ca = Math.max(fa, r.S), cb = Math.min(fb, r.E);
+      if (ca > cb) return;
+      var left = (ca - r.S) / r.N * 100, w = Math.max(0.3, (cb - ca + 1) / r.N * 100);
+      var cls = pr.weight === 1 ? "p1" : (pr.weight === 0.5 ? "p5" : "p0");
+      h += '<div class="per ' + cls + '" style="left:' + left.toFixed(3) + "%;width:" + w.toFixed(3) + '%"></div>';
+    });
+    r.per.forEach(function (p) {
+      if (!p.allLen) return;
+      var left = (p.ca - r.S) / r.N * 100, w = Math.max(0.3, (p.cb - p.ca + 1) / r.N * 100), kd = tripKind(p, s);
+      h += '<div class="seg ' + (kd === "ok" ? "" : kd) + (p.planned ? " plan" : "") + '" style="left:' + left.toFixed(3) + "%;width:" + w.toFixed(3) + '%"></div>';
+    });
+    if (r.t >= r.S && r.t <= r.E) h += '<div class="today" style="left:' + ((r.t - r.S + 0.5) / r.N * 100).toFixed(3) + '%"><span>сегодня</span></div>';
+    el.innerHTML = h;
+  }
+
+  function renderPlanner(r0) {
+    var s = S.settings, out = $("p-out").value, inn = $("p-in").value, box = $("plan-result");
+    if (!valid(s.start)) { box.innerHTML = '<div class="result">Сначала укажите дату начала периода в настройках.</div>'; return; }
+    if (!valid(out) || !valid(inn)) { box.innerHTML = '<div class="result">Введите даты выезда и возвращения, и здесь появится расчёт с учётом всех поездок.</div>'; return; }
+    if (idx(inn) < idx(out)) { box.innerHTML = '<div class="result bad">Дата возвращения раньше даты выезда.</div>'; return; }
+    var extra = { id: "plan", out: out, in: inn, ongoing: false, place: "" };
+    var r = calcNow(extra);
+    var p = r.per.filter(function (x) { return x.isExtra; })[0];
+    var len = idx(inn) - idx(out) + 1, probs = [];
+    if (r.totalAll > s.totalLimit) probs.push("общий лимит превышен на " + nd(r.totalAll - s.totalLimit));
+    if (p && p.blockLen > s.consecLimit) probs.push("отсутствие подряд длиннее лимита на " + nd(p.blockLen - s.consecLimit));
+    else if (r.maxAll > s.consecLimit) probs.push("другое отсутствие уже превышает лимит подряд");
+    var head = probs.length ? "<b>Не укладывается:</b> " + esc(probs.join("; ")) + "." : "<b>Укладывается в лимиты.</b>";
+    var outside = p && !p.allLen ? " Эта поездка целиком вне 5-летнего периода и на счёт не влияет." : "";
+    box.innerHTML = '<div class="result ' + (probs.length ? "bad" : "ok") + '">' + head + "<br>Поездка: " + nd(len) + ". Всего вне Польши после неё: " + r.totalAll + " из " + s.totalLimit + ", самая долгая: " + r.maxAll + " из " + s.consecLimit + "." + outside + "</div>";
+  }
+  $("p-out").addEventListener("input", function () { renderPlanner(); });
+  $("p-in").addEventListener("input", function () { renderPlanner(); });
+
+  /* ---------- поездки ---------- */
+  function countWord(c) { var a = c % 100, b = c % 10; return c + " " + ((a > 10 && a < 20) ? "поездок" : (b === 1 ? "поездка" : (b >= 2 && b <= 4 ? "поездки" : "поездок"))); }
+  function renderTrips(r) {
+    var s = S.settings;
+    var items = S.trips.slice().sort(function (a, b) { return a.out < b.out ? 1 : (a.out > b.out ? -1 : 0); });
+    $("tf-count").textContent = items.length ? countWord(items.length) : "";
+    var ul = $("trips");
+    if (!items.length) { ul.innerHTML = '<li class="empty">' + (S.loaded ? "Пока нет ни одной поездки. Добавьте первую выше или загрузите историю в настройках, в разделе «Данные»." : "Загружаю…") + "</li>"; return; }
+    var byId = {}; if (r) r.per.forEach(function (p) { byId[p.tr.id] = p; });
+    var t = todayIdx();
+    ul.innerHTML = items.map(function (tr) {
+      var p = byId[tr.id], a = idx(tr.out), open = tr.ongoing || !valid(tr.in), b = open ? Math.max(t, a) : idx(tr.in), len = b - a + 1, chips = "";
+      if (open) chips += '<span class="chip acc">Сейчас в поездке</span>'; else if (a > t) chips += '<span class="chip acc">План</span>';
+      if (p) {
+        if (!p.allLen) chips += '<span class="chip">Вне 5-летнего периода</span>';
+        else { var kd = tripKind(p, s); if (kd === "bad") chips += '<span class="chip bad">Дольше лимита подряд</span>'; else if (kd === "warn") chips += '<span class="chip warn">Близко к лимиту подряд</span>'; }
+      }
+      var conf = S.delT === tr.id;
+      return '<li class="item"><div class="d mono">' + fmt(tr.out) + " → " + (open ? "…" : fmt(tr.in)) + '</div><div class="n"><b>' + len + "</b> " + dn(len) + "</div>"
+        + '<div class="p">' + (tr.place ? esc(tr.place) : "без заметки") + "</div>"
+        + '<div class="act"><button class="btn sm" data-act="edit" data-id="' + esc(tr.id) + '" type="button">Изменить</button>'
+        + '<button class="btn sm danger" data-act="del" data-id="' + esc(tr.id) + '" type="button">' + (conf ? "Точно удалить?" : "Удалить") + "</button></div>"
+        + '<div class="chips">' + chips + "</div></li>";
+    }).join("");
+  }
+  function resetTripForm() {
+    S.editT = null; $("tf-out").value = ""; $("tf-in").value = ""; $("tf-place").value = ""; $("tf-ongoing").checked = false; $("tf-in").disabled = false;
+    $("tf-title").textContent = "Добавить поездку"; $("tf-submit").textContent = "Добавить"; $("tf-cancel").hidden = true;
+  }
+  function overlapWith(out, inn, exceptId) {
+    var a = idx(out), b = inn ? idx(inn) : todayIdx();
+    return S.trips.filter(function (t) {
+      if (t.id === exceptId) return false;
+      var x = idx(t.out), y = (t.ongoing || !valid(t.in)) ? Math.max(todayIdx(), x) : idx(t.in);
+      return a <= y && x <= b;
+    })[0];
+  }
+  $("tf-ongoing").addEventListener("change", function () { $("tf-in").disabled = this.checked; if (this.checked) $("tf-in").value = ""; });
+  $("tf-cancel").onclick = function () { resetTripForm(); say("tf-msg", ""); };
+  $("trip-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var out = $("tf-out").value, inn = $("tf-in").value, ongoing = $("tf-ongoing").checked, place = $("tf-place").value.trim();
+    if (!valid(out)) { say("tf-msg", "Укажите дату выезда."); return; }
+    if (!ongoing) {
+      if (!valid(inn)) { say("tf-msg", "Укажите дату возвращения или отметьте, что вы ещё за границей."); return; }
+      if (idx(inn) < idx(out)) { say("tf-msg", "Дата возвращения раньше даты выезда."); return; }
+    }
+    say("tf-msg", "");
+    var wasEdit = !!S.editT, ov = overlapWith(out, ongoing ? "" : inn, S.editT);
+    var rec = { id: wasEdit ? S.editT : uuid(), out: out, in: ongoing ? "" : inn, ongoing: ongoing, place: place };
+    var row = { out_date: rec.out, in_date: ongoing ? null : rec.in, ongoing: ongoing, place: place };
+    $("tf-submit").disabled = true;
+    var ok = await write(function () {
+      return wasEdit ? sb.from("ac_trips").update(row).eq("id", rec.id) : sb.from("ac_trips").insert(Object.assign({ id: rec.id, user_id: S.uid }, row));
+    }, (wasEdit ? "Сохранено." : "Добавлено.") + (ov ? " Пересекается с поездкой " + fmt(ov.out) + (ov.in ? " – " + fmt(ov.in) : "") + "." : ""));
+    $("tf-submit").disabled = false;
+    if (!ok) return;
+    var i = S.trips.findIndex(function (t) { return t.id === rec.id; });
+    if (i >= 0) S.trips[i] = rec; else S.trips.push(rec);
+    resetTripForm(); saveCache(); renderAll();
+  });
+  $("trips").addEventListener("click", async function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b) return;
+    var id = b.getAttribute("data-id"), act = b.getAttribute("data-act");
+    if (act === "del") {
+      if (S.delT === id) {
+        S.delT = null;
+        if (await write(function () { return sb.from("ac_trips").delete().eq("id", id); }, "Удалено.")) {
+          S.trips = S.trips.filter(function (t) { return t.id !== id; }); if (S.editT === id) resetTripForm(); saveCache();
+        }
+        renderAll();
+      } else { S.delT = id; renderAll(); setTimeout(function () { if (S.delT === id) { S.delT = null; renderAll(); } }, 3500); }
+    } else if (act === "edit") {
+      var tr = S.trips.filter(function (t) { return t.id === id; })[0]; if (!tr) return;
+      S.editT = id; $("tf-out").value = tr.out; $("tf-in").value = tr.in || ""; $("tf-place").value = tr.place || "";
+      $("tf-ongoing").checked = !!tr.ongoing; $("tf-in").disabled = !!tr.ongoing;
+      $("tf-title").textContent = "Изменить поездку"; $("tf-submit").textContent = "Сохранить"; $("tf-cancel").hidden = false; say("tf-msg", "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  /* ---------- периоды ---------- */
+  function renderPeriods() {
+    var ul = $("periods");
+    var items = S.periods.slice().sort(function (a, b) { return a.from < b.from ? 1 : (a.from > b.from ? -1 : 0); });
+    if (!items.length) { ul.innerHTML = '<li class="empty">' + (S.loaded ? "Особых периодов пока нет. Всё время считается как обычное проживание с коэффициентом 1." : "Загружаю…") + "</li>"; return; }
+    var t = todayIdx();
+    ul.innerHTML = items.map(function (p) {
+      var open = p.ongoing || !valid(p.to), a = idx(p.from), b = open ? Math.max(t, a) : idx(p.to), len = b - a + 1;
+      var chip = p.weight === 1 ? '<span class="chip ok">Засчитывается целиком</span>' : (p.weight === 0.5 ? '<span class="chip warn">Засчитывается в половину</span>' : '<span class="chip bad">Не засчитывается</span>');
+      if (open) chip += '<span class="chip acc">Идёт, конец не указан</span>';
+      var kindName = p.kind === "visa" ? "Виза / ВНЖ" : (p.kind === "study" ? "Учёба" : "Другое"), conf = S.delP === p.id;
+      return '<li class="item"><div class="d mono">' + fmt(p.from) + " → " + (open ? "…" : fmt(p.to)) + '</div><div class="n"><b>' + len + "</b> " + dn(len) + "</div>"
+        + '<div class="p">' + esc(kindName) + (p.label ? ": " + esc(p.label) : "") + "</div>"
+        + '<div class="act"><button class="btn sm" data-pact="edit" data-id="' + esc(p.id) + '" type="button">Изменить</button>'
+        + '<button class="btn sm danger" data-pact="del" data-id="' + esc(p.id) + '" type="button">' + (conf ? "Точно удалить?" : "Удалить") + "</button></div>"
+        + '<div class="chips">' + chip + "</div></li>";
+    }).join("");
+  }
+  function resetPerForm() {
+    S.editP = null; $("pf-from").value = ""; $("pf-to").value = ""; $("pf-label").value = ""; $("pf-ongoing").checked = false; $("pf-to").disabled = false;
+    $("pf-kind").value = "visa"; $("pf-weight").value = "1"; $("pf-title").textContent = "Добавить особый период"; $("pf-submit").textContent = "Добавить период"; $("pf-cancel").hidden = true;
+  }
+  var KIND_W = { visa: "1", study: "0", other: "1" };
+  $("pf-kind").addEventListener("change", function () { $("pf-weight").value = KIND_W[this.value] || "1"; });
+  $("pf-ongoing").addEventListener("change", function () { $("pf-to").disabled = this.checked; if (this.checked) $("pf-to").value = ""; });
+  $("pf-cancel").onclick = function () { resetPerForm(); say("pf-msg", ""); };
+  $("per-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var from = $("pf-from").value, to = $("pf-to").value, ongoing = $("pf-ongoing").checked;
+    if (!valid(from)) { say("pf-msg", "Укажите дату начала."); return; }
+    if (!ongoing) {
+      if (!valid(to)) { say("pf-msg", "Укажите дату окончания или отметьте, что период ещё идёт."); return; }
+      if (idx(to) < idx(from)) { say("pf-msg", "Дата окончания раньше даты начала."); return; }
+    }
+    say("pf-msg", "");
+    var wasEdit = !!S.editP;
+    var rec = { id: wasEdit ? S.editP : uuid(), from: from, to: ongoing ? "" : to, ongoing: ongoing, weight: Number($("pf-weight").value), kind: $("pf-kind").value, label: $("pf-label").value.trim() };
+    var row = { from_date: rec.from, to_date: ongoing ? null : rec.to, ongoing: ongoing, weight: rec.weight, kind: rec.kind, label: rec.label };
+    $("pf-submit").disabled = true;
+    var ok = await write(function () {
+      return wasEdit ? sb.from("ac_periods").update(row).eq("id", rec.id) : sb.from("ac_periods").insert(Object.assign({ id: rec.id, user_id: S.uid }, row));
+    }, wasEdit ? "Сохранено." : "Добавлено.");
+    $("pf-submit").disabled = false;
+    if (!ok) return;
+    var i = S.periods.findIndex(function (p) { return p.id === rec.id; });
+    if (i >= 0) S.periods[i] = rec; else S.periods.push(rec);
+    resetPerForm(); saveCache(); renderAll();
+  });
+  $("periods").addEventListener("click", async function (e) {
+    var b = e.target.closest("button[data-pact]"); if (!b) return;
+    var id = b.getAttribute("data-id"), act = b.getAttribute("data-pact");
+    if (act === "del") {
+      if (S.delP === id) {
+        S.delP = null;
+        if (await write(function () { return sb.from("ac_periods").delete().eq("id", id); }, "Удалено.")) {
+          S.periods = S.periods.filter(function (p) { return p.id !== id; }); if (S.editP === id) resetPerForm(); saveCache();
+        }
+        renderAll();
+      } else { S.delP = id; renderAll(); setTimeout(function () { if (S.delP === id) { S.delP = null; renderAll(); } }, 3500); }
+    } else if (act === "edit") {
+      var p = S.periods.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+      S.editP = id; $("pf-from").value = p.from; $("pf-to").value = p.to || ""; $("pf-ongoing").checked = !!p.ongoing; $("pf-to").disabled = !!p.ongoing;
+      $("pf-kind").value = p.kind || "other"; $("pf-weight").value = String(p.weight); $("pf-label").value = p.label || "";
+      $("pf-title").textContent = "Изменить период"; $("pf-submit").textContent = "Сохранить"; $("pf-cancel").hidden = false; say("pf-msg", "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  /* ---------- настройки ---------- */
+  function fillSettings() {
+    [["s-start", S.settings.start || ""], ["s-consec", S.settings.consecLimit], ["s-total", S.settings.totalLimit]].forEach(function (m) {
+      var el = $(m[0]); if (document.activeElement !== el) el.value = m[1];
+    });
+  }
+  function settingsRow(s) { return { user_id: S.uid, start_date: valid(s.start) ? s.start : null, consec_limit: s.consecLimit, total_limit: s.totalLimit }; }
+  $("s-save").onclick = async function () {
+    var st = $("s-start").value, c = parseInt($("s-consec").value, 10), t = parseInt($("s-total").value, 10);
+    if (st && !valid(st)) { say("s-msg", "Проверьте дату начала."); return; }
+    if (!(c >= 1 && c <= 1000) || !(t >= 1 && t <= 2000)) { say("s-msg", "Лимиты: подряд от 1 до 1000 дней, всего от 1 до 2000."); return; }
+    say("s-msg", "");
+    var ns = { start: st, consecLimit: c, totalLimit: t };
+    $("s-save").disabled = true;
+    var ok = await write(function () { return sb.from("ac_settings").upsert(settingsRow(ns)); }, "Настройки сохранены.");
+    $("s-save").disabled = false;
+    if (ok) { S.settings = ns; saveCache(); renderAll(); }
+  };
+
+  $("pw-go").onclick = async function () {
+    var p1 = $("pw-new").value, p2 = $("pw-rep").value;
+    if (p1.length < 8) { say("pw-msg", "Пароль должен быть не короче 8 символов."); return; }
+    if (p1 !== p2) { say("pw-msg", "Пароли не совпадают."); return; }
+    if (!navigator.onLine) { say("pw-msg", "Нет подключения к сети."); return; }
+    $("pw-go").disabled = true; say("pw-msg", "Меняю…", true);
+    try {
+      var r = await sb.auth.updateUser({ password: p1 });
+      if (r.error) {
+        var m = r.error.message || "";
+        if (/same/i.test(m)) say("pw-msg", "Новый пароль совпадает со старым.");
+        else if (/weak|pwned|leaked|easy|guess/i.test(m)) say("pw-msg", "Этот пароль слишком простой. Придумайте другой.");
+        else say("pw-msg", "Не удалось сменить пароль: " + m);
+      } else { $("pw-new").value = ""; $("pw-rep").value = ""; say("pw-msg", "Пароль изменён.", true); }
+    } catch (e) { say("pw-msg", "Нет связи с сервером. Повторите позже."); }
+    $("pw-go").disabled = false;
+  };
+
+  /* ---------- резервная копия: экспорт и импорт JSON ---------- */
+  function exportObj() {
+    return {
+      app: "pl-resident-tracker", version: 2, exportedAt: new Date().toISOString(),
+      settings: { start: S.settings.start, consecLimit: S.settings.consecLimit, totalLimit: S.settings.totalLimit },
+      trips: S.trips.map(function (t) { return { id: t.id, out: t.out, in: t.in, ongoing: t.ongoing, place: t.place }; }),
+      periods: S.periods.map(function (p) { return { id: p.id, from: p.from, to: p.to, ongoing: p.ongoing, weight: p.weight, kind: p.kind, label: p.label }; })
+    };
+  }
+  $("exp-go").onclick = function () {
+    var txt = JSON.stringify(exportObj(), null, 2), box = $("data-box");
+    box.hidden = false; box.value = txt; $("imp-actions").hidden = true;
+    var done = function () { say("data-msg", "Скопировано. Вставьте в заметки или сохраните в файл.", true); };
+    var fb = function () { box.focus(); box.select(); say("data-msg", "Выделите текст в поле и скопируйте вручную.", true); };
+    try { navigator.clipboard.writeText(txt).then(done, fb); } catch (e) { fb(); }
+  };
+  $("imp-toggle").onclick = function () {
+    var box = $("data-box"); box.hidden = false; box.value = ""; box.placeholder = "Вставьте сюда резервную копию (JSON)";
+    $("imp-actions").hidden = false; say("data-msg", ""); box.focus();
+  };
+  function tripKey(t) { return t.out + "|" + (t.in || "open"); }
+  function perKey(p) { return p.from + "|" + (p.to || "open") + "|" + p.weight; }
+  async function insertChunks(table, rows) {
+    for (var i = 0; i < rows.length; i += 200) {
+      var r = await sb.from(table).insert(rows.slice(i, i + 200));
+      if (r.error) return r.error;
+    }
+    return null;
+  }
+  $("imp-go").onclick = async function () {
+    var o; try { o = JSON.parse($("data-box").value); } catch (e) { say("data-msg", "Не удалось прочитать JSON. Скопируйте текст целиком."); return; }
+    if (!o || !Array.isArray(o.trips)) { say("data-msg", "В данных нет списка поездок."); return; }
+    if (!navigator.onLine) { say("data-msg", "Нет подключения к сети."); return; }
+    var have = {}; S.trips.forEach(function (t) { have[tripKey(t)] = 1; });
+    var haveP = {}; S.periods.forEach(function (p) { haveP[perKey(p)] = 1; });
+    var newT = [], newP = [], bad = 0, dup = 0;
+    o.trips.forEach(function (t) {
+      if (!t || !valid(t.out)) { bad++; return; }
+      var open = !!t.ongoing || !valid(t.in);
+      if (!open && idx(t.in) < idx(t.out)) { bad++; return; }
+      var rec = { id: uuid(), out: t.out, in: open ? "" : t.in, ongoing: open, place: String(t.place || "").slice(0, 120) };
+      if (have[tripKey(rec)]) { dup++; return; }
+      have[tripKey(rec)] = 1; newT.push(rec);
+    });
+    (Array.isArray(o.periods) ? o.periods : []).forEach(function (p) {
+      if (!p || !valid(p.from)) { bad++; return; }
+      var open = !!p.ongoing || !valid(p.to);
+      if (!open && idx(p.to) < idx(p.from)) { bad++; return; }
+      var w = Number(p.weight); if (!(w === 0 || w === 0.5 || w === 1)) w = 1;
+      var rec = { id: uuid(), from: p.from, to: open ? "" : p.to, ongoing: open, weight: w, kind: ["visa", "study", "other"].indexOf(p.kind) >= 0 ? p.kind : "other", label: String(p.label || "").slice(0, 120) };
+      if (haveP[perKey(rec)]) { dup++; return; }
+      haveP[perKey(rec)] = 1; newP.push(rec);
+    });
+    $("imp-go").disabled = true; say("data-msg", "Импортирую…", true);
+    try {
+      var err = await insertChunks("ac_trips", newT.map(function (t) { return { id: t.id, user_id: S.uid, out_date: t.out, in_date: t.ongoing ? null : t.in, ongoing: t.ongoing, place: t.place }; }));
+      if (!err) err = await insertChunks("ac_periods", newP.map(function (p) { return { id: p.id, user_id: S.uid, from_date: p.from, to_date: p.ongoing ? null : p.to, ongoing: p.ongoing, weight: p.weight, kind: p.kind, label: p.label }; }));
+      var st = o.settings || {};
+      if (!err && !valid(S.settings.start) && valid(st.start)) {
+        var ns = { start: st.start, consecLimit: +st.consecLimit > 0 ? +st.consecLimit : 180, totalLimit: +st.totalLimit > 0 ? +st.totalLimit : 300 };
+        var r = await sb.from("ac_settings").upsert(settingsRow(ns));
+        if (r.error) err = r.error; else S.settings = ns;
+      }
+      if (err) say("data-msg", "Импорт прервался: " + err.message + ". Повторите: уже добавленное будет пропущено.");
+      else {
+        say("data-msg", "Готово. Поездок добавлено: " + newT.length + ", периодов: " + newP.length + (dup ? ", пропущено повторов: " + dup : "") + (bad ? ", некорректных строк: " + bad : "") + ".", true);
+        $("data-box").value = ""; $("data-box").hidden = true; $("imp-actions").hidden = true;
+      }
+      await pull();
+    } catch (e) { say("data-msg", "Нет связи с сервером. Повторите позже."); }
+    $("imp-go").disabled = false;
+  };
+
+  /* ---------- отрисовка ---------- */
+  function renderAll() {
+    if (!S.uid) return;
+    var r = valid(S.settings.start) ? calcNow() : null;
+    renderDashboard(r); renderTimeline(r); renderPlanner(); renderTrips(r); renderPeriods(); fillSettings();
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#go-settings")) { setTab("settings"); setTimeout(function () { $("s-start").focus(); }, 150); }
+  });
+
+  /* страница, оставленная открытой через полночь или Новый год, пересчитывает «сегодня» сама */
+  var lastDay = todayIdx();
+  function dayCheck() { var d = todayIdx(); if (d !== lastDay) { lastDay = d; renderAll(); } }
+  setInterval(dayCheck, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { dayCheck(); if (S.uid) pull(); } });
+  window.addEventListener("focus", dayCheck);
+
+  sb.auth.onAuthStateChange(function (evt) { if (evt === "SIGNED_OUT" && S.uid) { S.uid = null; showScreen("login"); } });
+
+  (async function boot() {
+    paintOnline();
+    var session = null;
+    try { var r = await sb.auth.getSession(); session = r.data && r.data.session; } catch (e) {}
+    if (session) await start(session); else showScreen("login");
+  })();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
