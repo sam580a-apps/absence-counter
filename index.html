@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Счётчик отсутствий</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -24,6 +24,7 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; background: #3a4efb; }
 html::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(170deg, #3a4efb 0%, #33a4fa 100%); }
+html, body { touch-action: pan-x pan-y; }
 body {
   margin: 0; background: transparent; color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.45;
   padding-top: max(24px, env(safe-area-inset-top, 0px));
@@ -504,7 +505,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
   var SUPABASE_URL = "https://dgtowejjetrtwoetqpks.supabase.co";
   var SUPABASE_KEY = "sb_publishable_HrD_asOEpiBRwTSQXWUTtg_Q6QicL0T";
   /* менять в двух местах: index.html и sw.js */
-  var APP_VERSION = 7;
+  var APP_VERSION = 8;
   var C = window.ACCalc;
   var idx = C.idx, iso = C.iso, valid = C.valid, fmt = C.fmt, fmtI = C.fmtI, fmtShort = C.fmtShort, todayIdx = C.todayIdx, addYears = C.addYears, dn = C.dn, nd = C.nd, tripKind = C.tripKind;
   var $ = function (id) { return document.getElementById(id); };
@@ -1525,6 +1526,10 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     if (cl) { var cv = cl.getAttribute("data-close"); if (cv === "info") closeInfo(); else if (cv === "ex") closeEx(); else if (cv === "st") closeSt(); else closeSheet(); }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeInfo(); closeEx(); closeSt(); closeSheet(); } });
+
+  /* ---------- без масштабирования страницы (iOS игнорирует user-scalable) ---------- */
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
+  document.addEventListener("dblclick", function (e) { e.preventDefault(); });
 
   /* ---------- закрытие шторок жестом вниз ---------- */
   (function () {
