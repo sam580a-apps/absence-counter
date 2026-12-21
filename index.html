@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Отсутствия">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#3a4efb">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="vendor/fonts/onest.css">
 <style>
 /* Одна узкая колонка, три раздела с нижней навигацией: Главная, Поездки, Настройки. */
 :root {
@@ -90,7 +90,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .duo .card { flex: 1; min-width: 0; height: 122px; display: flex; flex-direction: column; justify-content: space-between; }
 .duo .card.lime { flex: 1.25; background: var(--lime); box-shadow: none; }
 .duo .ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
-.duo .ch .l { font-size: 13px; line-height: 1.25; max-width: 120px; font-weight: 500; }
+.duo .ch .l { font-size: 13px; line-height: 1.25; font-weight: 500; }
 .duo .card:not(.lime) .l { color: var(--soft); font-weight: 400; }
 .big { font-size: 32px; font-weight: 500; line-height: 1; letter-spacing: -.02em; }
 .lime .big { font-size: 38px; }
@@ -101,7 +101,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .rw { display: flex; align-items: center; gap: 8px; padding: 5px 0 5px 2px; border-bottom: 1px solid #e9ebf6; }
 .rw:last-child { border-bottom: 0; }
 .rw .t { flex: 1; min-width: 0; } .rw .t b { display: block; font-size: 14px; font-weight: 500; } .rw .t span { font-size: 11px; color: var(--soft); }
-.rw .v { font-size: 20px; font-weight: 600; white-space: nowrap; } .rw .v small { font-size: 12px; font-weight: 400; color: var(--soft); margin-left: 4px; }
+.rw .v { font-size: 20px; font-weight: 600; white-space: nowrap; text-align: right; line-height: 1.1; } .rw .v small:empty { display: none; } .rw .v small { display: block; font-size: 11px; font-weight: 400; color: var(--soft); margin: 2px 0 0; }
 .rw .ib { margin: 0 -10px 0 -4px; }
 .bar { height: 6px; border-radius: 3px; background: #e8eaf5; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3a4efb, #33a4fa); border-radius: 3px; }
@@ -166,33 +166,40 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .sheetsec { display: flex; flex-direction: column; gap: 14px; }
 .sheet .btn.primary { height: 52px; border-radius: 16px; font-size: 16px; }
 
-/* поездки: группы, значок «?», плашка */
-.trhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.trbtns { display: flex; gap: 8px; }
-.btn.acc { background: var(--accent); border-color: var(--accent); color: #fff; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.qban { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: var(--lime); color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; padding: 8px 12px; text-align: left; cursor: pointer; }
-.qban i, .qb span { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1.5px solid var(--navy); color: var(--navy); font-style: normal; font-size: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
-.qban b { margin-left: auto; font-weight: 600; }
+/* поездки: годы, строки с колонкой даты, значок «?» */
+.trhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
+.trbtns { display: flex; gap: 8px; align-items: center; }
+.ibtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.ibtn.acc { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ibtn:disabled { opacity: .5; }
+.qban { height: 40px; border: 0; border-radius: 20px; background: var(--lime); color: var(--navy); font: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer; }
+.qban i, .qb span { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 1.5px solid var(--navy); color: var(--navy); font-style: normal; font-size: 11px; display: flex; align-items: center; justify-content: center; flex: none; }
 .grp { display: flex; flex-direction: column; }
-.yh, .mh { width: 100%; border: 0; background: transparent; font: inherit; color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; padding: 0; }
-.yh { min-height: 48px; border-bottom: 2px solid var(--navy); margin-top: 6px; }
-.yh b { font-size: 20px; font-weight: 600; } .yh span.s { font-size: 12px; color: var(--soft); margin-left: 10px; }
-.mh { min-height: 44px; margin-top: 6px; } .mh b { font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; } .mh span.s { font-size: 12px; color: var(--soft); margin-left: 8px; }
-.yh svg, .mh svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: transform .15s; }
-.yh[aria-expanded="false"] svg, .mh[aria-expanded="false"] svg { transform: rotate(-90deg); }
-.item .qb { grid-column: 2; grid-row: 2; width: 44px; height: 44px; margin: -12px -8px -12px 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; justify-self: end; }
-.item .qb span { border-color: var(--accent); color: var(--accent); font-size: 13px; font-weight: 700; width: 22px; height: 22px; }
-.item .p b { color: var(--navy); font-weight: 600; } .item .p .raw { color: var(--navy); font-weight: 600; }
-.item.compact { padding: 9px 0 9px 14px; cursor: pointer; }
-.item .chips:empty { display: none; }
-.item .act { grid-column: 1 / -1; }
+.yh { width: 100%; border: 0; background: transparent; font: inherit; color: var(--navy); display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; padding: 0; min-height: 44px; border-bottom: 1.5px solid var(--navy); margin-top: 4px; }
+.yh b { font-size: 19px; font-weight: 600; } .yh span.s { font-size: 12px; color: var(--soft); margin-left: 8px; }
+.yh svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; transition: transform .15s; }
+.yh[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.ml { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); padding: 10px 0 2px; }
+.tr { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 0; border-top: 1px solid #eef0f8; cursor: pointer; }
+.tr .dt { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+.tr .dt small { display: block; font-size: 11px; font-weight: 400; color: var(--soft); }
+.tr .mid { min-width: 0; } .tr .mid b { font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.tr .mid .sub { font-size: 12px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr .mid .raw { color: var(--navy); font-weight: 600; font-size: 14px; }
+.tr .rt { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tr .tag { font-size: 11px; font-weight: 600; color: var(--accent); background: #eef0ff; border-radius: 6px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+.tr .chips, .tr .act { grid-column: 1 / -1; padding-left: 74px; }
+.tr .chips:empty { display: none; }
+.qb { width: 36px; height: 44px; margin: -12px -6px -12px 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.qb span { border-color: var(--accent); color: var(--accent); font-size: 12px; font-weight: 700; width: 20px; height: 20px; background: #fff; }
 
 /* шкала: ползунок и всплывашка */
 .tl { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: ew-resize; }
 .tl .cur { position: absolute; top: 6px; height: 42px; border-left: 2px solid var(--navy); z-index: 3; pointer-events: none; }
 .tl .cur i { position: absolute; top: 15px; left: -9px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--navy); }
-.tl .pop { position: absolute; bottom: 52px; z-index: 6; background: var(--navy); color: #fff; border-radius: 12px; padding: 7px 11px; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 16px rgba(37,41,67,.3); width: max-content; max-width: 100%; pointer-events: none; }
-.tl .pop b { font-size: 13px; display: block; font-weight: 600; } .tl .pop div + div { margin-top: 4px; }
+.tl .pop { position: absolute; bottom: 52px; z-index: 6; background: var(--navy); color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 11.5px; line-height: 1.35; box-shadow: 0 6px 16px rgba(37,41,67,.3); width: max-content; max-width: 100%; pointer-events: none; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.tl .pop .bk { min-width: 0; } .tl .pop .bk + .bk { border-left: 1px solid rgba(255,255,255,.25); padding-left: 10px; }
+.tl .pop b { font-size: 13px; display: block; font-weight: 600; line-height: 1.3; } .tl .pop span { display: block; color: #c8ccdf; } .tl .pop span.k { color: var(--lime); }
 .tl.dragging .today { opacity: .35; }
 .seg.hl { background: var(--accent); } .per.hl { filter: brightness(.75); }
 
@@ -300,8 +307,10 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
 
       <div id="sec-trips" class="page">
         <div class="panel">
-          <div class="trhead"><h2 id="tf-count">Поездки</h2><div class="trbtns"><button type="button" class="btn sm" id="tr-fold">Свернуть</button><button type="button" class="btn sm acc" id="tr-export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Экспорт</button></div></div>
-          <button type="button" class="qban" id="qban" hidden></button>
+          <div class="trhead"><h2 id="tf-count">Поездки</h2><div class="trbtns">
+            <button type="button" class="qban" id="qban" hidden aria-label="Проверить страны"></button>
+            <button type="button" class="ibtn" id="tr-fold" aria-label="Свернуть всё"></button>
+            <button type="button" class="ibtn acc" id="tr-export" aria-label="Экспорт в документ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div></div>
           <div id="trips"></div>
         </div>
       </div>
@@ -470,7 +479,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
   var SUPABASE_URL = "https://dgtowejjetrtwoetqpks.supabase.co";
   var SUPABASE_KEY = "sb_publishable_HrD_asOEpiBRwTSQXWUTtg_Q6QicL0T";
   /* менять в двух местах: index.html и sw.js */
-  var APP_VERSION = 4;
+  var APP_VERSION = 5;
   var C = window.ACCalc;
   var idx = C.idx, iso = C.iso, valid = C.valid, fmt = C.fmt, fmtI = C.fmtI, fmtShort = C.fmtShort, todayIdx = C.todayIdx, addYears = C.addYears, dn = C.dn, nd = C.nd, tripKind = C.tripKind;
   var $ = function (id) { return document.getElementById(id); };
@@ -835,6 +844,16 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     if (!p.countries.length) return "";
     return ACGeo.names(p, "ru") + (withCity && p.city ? ", " + p.city.ru : "");
   }
+  var MS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+  var FOLD_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  function dateCol(tr, open) {
+    var o = tr.out.split("-"), n = (open ? "" : tr.in).split("-"), od = Number(o[2]), om = MS[Number(o[1]) - 1];
+    if (open) return [String(od), om + " →"];
+    if (tr.out === tr.in) return [String(od), om];
+    if (o[0] === n[0] && o[1] === n[1]) return [od + "–" + Number(n[2]), om];
+    if (o[0] === n[0]) return [od + " " + om, "– " + Number(n[2]) + " " + MS[Number(n[1]) - 1]];
+    return [od + " " + om, "– " + Number(n[2]) + " " + MS[Number(n[1]) - 1] + " " + n[0].slice(2)];
+  }
   function renderTrips(r) {
     var s = S.settings;
     var items = S.trips.slice().sort(function (a, b) { return a.out < b.out ? 1 : (a.out > b.out ? -1 : 0); });
@@ -842,50 +861,50 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     $("tf-count").textContent = items.length ? countWord(items.length) : "Поездки";
     $("tr-export").disabled = !items.length; $("tr-fold").hidden = !items.length;
     var qb = $("qban"); qb.hidden = !q;
-    if (q) qb.innerHTML = "<i>?</i><span>" + countWord(q) + ": страна определена неуверенно</span><b>Проверить</b>";
+    if (q) { qb.innerHTML = "<i>?</i>" + q; qb.setAttribute("aria-label", "Проверить страны: " + countWord(q)); }
     if (!items.length) { box.innerHTML = '<div class="empty">' + (S.loaded ? "Пока нет ни одной поездки. Добавьте первую кнопкой «+» внизу или загрузите историю в настройках, в разделе «Данные»." : "Загружаю…") + "</div>"; return; }
     var byId = {}; if (r) r.per.forEach(function (p) { byId[p.tr.id] = p; });
-    var t = todayIdx(), col = S.col || (S.col = {}), years = [], yi = {}, mi = {};
+    var t = todayIdx(), col = S.col || (S.col = {}), years = [], yi = {};
     items.forEach(function (tr) {
-      var y = tr.out.slice(0, 4), m = tr.out.slice(0, 7), a = idx(tr.out), open = tr.ongoing || !valid(tr.in), b = open ? Math.max(t, a) : idx(tr.in);
-      if (!yi[y]) { yi[y] = { y: y, n: 0, days: 0, months: [] }; years.push(yi[y]); }
-      if (!mi[m]) { mi[m] = { m: m, items: [] }; yi[y].months.push(mi[m]); }
-      yi[y].n++; yi[y].days += b - a + 1; mi[m].items.push(tr);
+      var y = tr.out.slice(0, 4), a = idx(tr.out), open = tr.ongoing || !valid(tr.in), b = open ? Math.max(t, a) : idx(tr.in);
+      if (!yi[y]) { yi[y] = { y: y, n: 0, days: 0, items: [] }; years.push(yi[y]); }
+      yi[y].n++; yi[y].days += b - a + 1; yi[y].items.push(tr);
     });
     function row(tr) {
-      var p = byId[tr.id], a = idx(tr.out), open = tr.ongoing || !valid(tr.in), b = open ? Math.max(t, a) : idx(tr.in), len = b - a + 1, chips = "";
-      if (open) chips += '<span class="chip acc">Сейчас в поездке</span>'; else if (a > t) chips += '<span class="chip acc">План</span>';
+      var p = byId[tr.id], a = idx(tr.out), open = tr.ongoing || !valid(tr.in), b = open ? Math.max(t, a) : idx(tr.in), len = b - a + 1, chips = "", tag = "";
+      if (open) tag = '<span class="tag">сейчас</span>'; else if (a > t) tag = '<span class="tag">план</span>';
       if (p) {
         if (!p.allLen) chips += '<span class="chip">Вне 5-летнего периода</span>';
         else { var kd = tripKind(p, s); if (kd === "bad") chips += '<span class="chip bad">Дольше лимита подряд</span>'; else if (kd === "warn") chips += '<span class="chip warn">Близко к лимиту подряд</span>'; }
       }
-      var pi = pinfo(tr), nm = placeName(pi, true), pl;
-      if (nm) pl = "<b>" + esc(nm) + "</b>" + (pi.comment ? " · " + esc(pi.comment) : "");
-      else pl = tr.place ? '<span class="raw">' + esc(tr.place) + "</span>" : "без заметки";
+      var pi = pinfo(tr), nm = ACGeo ? ACGeo.names(pi, "ru") : "", dc = dateCol(tr, open), main, sub = "";
+      if (nm) { main = "<b>" + esc(nm) + "</b>"; sub = [pi.city ? pi.city.ru : "", pi.comment].filter(Boolean).join(" · "); }
+      else { main = '<span class="raw">' + esc(tr.place || "без заметки") + "</span>"; }
       var conf = S.delT === tr.id, isOpen = S.openT === tr.id;
-      return '<li class="item compact" data-row="' + esc(tr.id) + '"><div class="d mono">' + fmt(tr.out) + " → " + (open ? "…" : fmt(tr.in)) + '</div><div class="n"><b>' + len + "</b> " + dn(len) + "</div>"
-        + '<div class="p">' + pl + "</div>"
-        + (pi.conf !== "ok" ? '<button type="button" class="qb" data-q="1" aria-label="Проверить страну"><span>?</span></button>' : "")
+      return '<div class="tr" data-row="' + esc(tr.id) + '"><div class="dt">' + esc(dc[0]) + "<small>" + esc(dc[1]) + "</small></div>"
+        + '<div class="mid">' + main + tag + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div>"
+        + '<div class="rt">' + len + " " + (len === 1 ? "дн." : "дн.") + (pi.conf !== "ok" ? '<button type="button" class="qb" data-q="1" aria-label="Проверить страну"><span>?</span></button>' : "") + "</div>"
         + '<div class="chips">' + chips + "</div>"
         + (isOpen ? '<div class="act"><button class="btn sm" data-act="edit" data-id="' + esc(tr.id) + '" type="button">Изменить</button>'
           + '<button class="btn sm danger" data-act="del" data-id="' + esc(tr.id) + '" type="button">' + (conf ? "Точно удалить?" : "Удалить") + "</button></div>" : "")
-        + "</li>";
+        + "</div>";
     }
     box.innerHTML = years.map(function (Y) {
-      var yo = !col["y" + Y.y], h = '<div class="grp"><button type="button" class="yh" data-g="y' + Y.y + '" aria-expanded="' + yo + '"><span><b>' + Y.y + '</b><span class="s">' + countWord(Y.n) + " · " + Y.days + " дн. вне Польши</span></span>" + CHEV + "</button>";
-      if (yo) Y.months.forEach(function (M) {
-        var mo = !col["m" + M.m];
-        h += '<button type="button" class="mh" data-g="m' + M.m + '" aria-expanded="' + mo + '"><span><b>' + MN[Number(M.m.slice(5)) - 1] + '</b><span class="s">' + countWord(M.items.length) + "</span></span>" + CHEV + "</button>";
-        if (mo) h += '<ul class="list">' + M.items.map(row).join("") + "</ul>";
+      var yo = !col["y" + Y.y], h = '<div class="grp"><button type="button" class="yh" data-g="y' + Y.y + '" aria-expanded="' + yo + '"><span><b>' + Y.y + '</b><span class="s">' + countWord(Y.n) + " · " + Y.days + " дн.</span></span>" + CHEV + "</button>", last = "";
+      if (yo) Y.items.forEach(function (tr) {
+        var m = tr.out.slice(0, 7);
+        if (m !== last) { last = m; h += '<div class="ml">' + MN[Number(m.slice(5)) - 1] + "</div>"; }
+        h += row(tr);
       });
       return h + "</div>";
     }).join("");
     var any = Object.keys(col).some(function (k) { return col[k]; });
-    $("tr-fold").textContent = any ? "Развернуть" : "Свернуть";
+    $("tr-fold").innerHTML = FOLD_ICON + (any ? '<path d="M7 5l5 5 5-5M7 19l5-5 5 5"/>' : '<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>') + "</svg>";
+    $("tr-fold").setAttribute("aria-label", any ? "Развернуть всё" : "Свернуть всё");
   }
   $("tr-fold").onclick = function () {
     var col = S.col || (S.col = {}), any = Object.keys(col).some(function (k) { return col[k]; });
-    if (any) S.col = {}; else { S.trips.forEach(function (t) { col["y" + t.out.slice(0, 4)] = true; col["m" + t.out.slice(0, 7)] = true; }); }
+    if (any) S.col = {}; else { S.trips.forEach(function (t) { col["y" + t.out.slice(0, 4)] = true; }); }
     renderAll();
   };
   function resetTripForm() {
@@ -954,24 +973,23 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     var blocks = [], t = todayIdx(), ids = [], pids = [], best = null, bd = 1e9;
     /* поездки узкие (1 пиксель шкалы это несколько дней), поэтому палец «прилипает» к поездке в пределах нескольких пикселей */
     r.per.forEach(function (p) { var d = Math.max(0, p.a - day, day - p.b); if (d <= tol && d < bd) { bd = d; best = p; } });
+    function bk(title, l1, l2, key) { return '<div class="bk"><b>' + esc(title) + "</b><span>" + esc(l1) + "</span>" + (l2 ? "<span" + (key ? ' class="k"' : "") + ">" + esc(l2) + "</span>" : "") + "</div>"; }
+    function sh(i) { var q = iso(i).split("-"); return q[2] + "." + q[1] + "." + q[0].slice(2); }
     r.per.forEach(function (p) {
       if (!(day >= p.a && day <= p.b) && !(bd > 0 && p === best)) return;
-      var pi = pinfo(p.tr), nm = placeName(pi, true) || p.tr.place || "Поездка";
-      var l = ["<b>" + esc(nm) + " · " + nd(p.len) + "</b>", fmt(p.tr.out) + " – " + (p.open ? "сейчас" : fmt(p.tr.in))];
-      if (p.blockLen > p.len) l.push("цепочка встык: " + nd(p.blockLen));
-      if (p.planned) l.push("запланировано");
-      blocks.push(l); ids.push(p.tr.id);
+      var pi = pinfo(p.tr), nm = pi.countries.length ? ACGeo.names(pi, "ru") + (pi.city ? ", " + pi.city.ru : "") : (p.tr.place || "Поездка");
+      var l2 = p.blockLen > p.len ? "цепочка встык: " + nd(p.blockLen) : (p.planned ? "запланирована" : "поездка");
+      blocks.push(bk(nm + " · " + nd(p.len), fmt(p.tr.out).slice(0, 5) + " – " + (p.open ? "сейчас" : sh(p.b)), l2, p.blockLen > p.len)); ids.push(p.tr.id);
     });
     S.periods.forEach(function (pr) {
       if (!valid(pr.from)) return;
       var fa = idx(pr.from), fb = (pr.ongoing || !valid(pr.to)) ? Math.max(r.t, fa) : idx(pr.to);
       if (day < fa || day > fb) return;
-      var kind = pr.kind === "visa" ? "Виза / ВНЖ" : (pr.kind === "study" ? "Учёба" : "Особый период");
-      blocks.push(["<b>Особый период · " + esc(pr.label || kind) + "</b>", fmt(pr.from) + " – " + (pr.ongoing || !valid(pr.to) ? "сейчас" : fmt(pr.to)), WORDS[pr.weight] || ("коэффициент " + pr.weight)]);
-      pids.push(pr.id);
+      var kind = pr.kind === "visa" ? "Виза / ВНЖ" : (pr.kind === "study" ? "Учёба" : "Период");
+      blocks.push(bk((pr.label || kind) + " · ×" + String(pr.weight).replace(".", ","), sh(fa) + " – " + (pr.ongoing || !valid(pr.to) ? "сейчас" : sh(fb)), "особый период")); pids.push(pr.id);
     });
-    if (!blocks.length) blocks.push(["<b>" + fmtI(day) + "</b>", day <= t ? "Вы в Польше" : "Поездок не запланировано"]);
-    return { html: blocks.map(function (l) { return "<div>" + l.join("<br>") + "</div>"; }).join(""), ids: ids, pids: pids };
+    if (!blocks.length) blocks.push(bk(fmtI(day), day <= t ? "Вы в Польше" : "Поездок не запланировано"));
+    return { html: blocks.join(""), ids: ids, pids: pids };
   }
   (function () {
     var el = $("tl"), drag = false;
@@ -982,6 +1000,8 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
       var cur = el.querySelector(".cur"), pop = el.querySelector(".pop"); if (!cur || !pop) return;
       cur.style.left = x + "px"; cur.hidden = false; pop.innerHTML = inf.html; pop.hidden = false;
       pop.style.left = Math.max(0, Math.min(b.width - pop.offsetWidth, x - pop.offsetWidth / 2)) + "px";
+      pop.style.bottom = "52px"; pop.style.top = "auto";
+      if (pop.getBoundingClientRect().top < 8) { pop.style.bottom = "auto"; pop.style.top = "70px"; } /* не помещается сверху: показываем под шкалой */
       Array.prototype.forEach.call(el.querySelectorAll(".seg,.per"), function (n) {
         n.classList.toggle("hl", inf.ids.indexOf(n.getAttribute("data-id")) >= 0 || inf.pids.indexOf(n.getAttribute("data-pid")) >= 0);
       });

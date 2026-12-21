@@ -1,7 +1,7 @@
 /* Service worker: оболочка приложения открывается без сети.
    Данные берутся только с сервера (онлайн-режим), запросы к Supabase не перехватываются.
    Номер версии: менять в двух местах, index.html (APP_VERSION) и здесь (APP_VERSION). */
-var APP_VERSION = 4;
+var APP_VERSION = 5;
 var VERSION = "ac-v" + APP_VERSION;
 var SHELL = [
   "./",
@@ -11,6 +11,11 @@ var SHELL = [
   "doc.js",
   "manifest.webmanifest",
   "vendor/supabase.js",
+  "vendor/fonts/onest.css",
+  "vendor/fonts/onest-cyrillic-wght-normal.woff2",
+  "vendor/fonts/onest-cyrillic-ext-wght-normal.woff2",
+  "vendor/fonts/onest-latin-wght-normal.woff2",
+  "vendor/fonts/onest-latin-ext-wght-normal.woff2",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/apple-touch-icon.png"

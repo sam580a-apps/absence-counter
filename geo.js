@@ -56,6 +56,41 @@
     "Токио|Tokio|Tokyo|Япония|токио", "Сеул|Seul|Seoul|Южная Корея|сеул", "Сингапур|Singapur|Singapore|Сингапур|сингапур", "Нью-Йорк|Nowy Jork|New York|США|нью-йорк,нью йорк", "Лос-Анджелес|Los Angeles|Los Angeles|США|лос-анджелес",
     "Майами|Miami|Miami|США|майами", "Мехико|Meksyk|Mexico City|Мексика|мехико", "Канкун|Cancún|Cancún|Мексика|канкун", "Марракеш|Marrakesz|Marrakesh|Марокко|марракеш", "Тунис|Tunis|Tunis|Тунис|тунис"
   ];
+
+  var CY2 = [
+    "Братислава|Bratysława|Bratislava|Словакия|братислав", "Кошице|Koszyce|Košice|Словакия|кошице", "Инсбрук|Innsbruck|Innsbruck|Австрия|инсбрук", "Грац|Graz|Graz|Австрия|грац$", "Линц|Linz|Linz|Австрия|линц$",
+    "Нюрнберг|Norymberga|Nuremberg|Германия|нюрнберг", "Бремен|Brema|Bremen|Германия|бремен", "Ганновер|Hanower|Hanover|Германия|ганновер", "Бонн|Bonn|Bonn|Германия|бонн$", "Дортмунд|Dortmund|Dortmund|Германия|дортмунд",
+    "Эссен|Essen|Essen|Германия|эссен$", "Аахен|Akwizgran|Aachen|Германия|аахен", "Мангейм|Mannheim|Mannheim|Германия|мангейм", "Фрайбург|Fryburg|Freiburg|Германия|фрайбург", "Гейдельберг|Heidelberg|Heidelberg|Германия|гейдельберг,хайдельберг",
+    "Карловы Вары|Karlowe Wary|Karlovy Vary|Чехия|карловы вары,карлови вари", "Острава|Ostrawa|Ostrava|Чехия|остра", "Пльзень|Pilzno|Plzeň|Чехия|пльзен", "Оломоуц|Ołomuniec|Olomouc|Чехия|оломоуц", "Чешский Крумлов|Czeski Krumlov|Český Krumlov|Чехия|крумлов",
+    "Базель|Bazylea|Basel|Швейцария|базел", "Берн|Berno|Bern|Швейцария|берн$", "Лозанна|Lozanna|Lausanne|Швейцария|лозанн", "Люцерн|Lucerna|Lucerne|Швейцария|люцерн", "Лугано|Lugano|Lugano|Швейцария|лугано", "Давос|Davos|Davos|Швейцария|давос",
+    "Гаага|Haga|The Hague|Нидерланды|гааг", "Утрехт|Utrecht|Utrecht|Нидерланды|утрехт", "Эйндховен|Eindhoven|Eindhoven|Нидерланды|эйндховен", "Антверпен|Antwerpia|Antwerp|Бельгия|антверпен", "Гент|Gandawa|Ghent|Бельгия|гент$", "Брюгге|Brugia|Bruges|Бельгия|брюгге",
+    "Манчестер|Manchester|Manchester|Великобритания|манчестер", "Ливерпуль|Liverpool|Liverpool|Великобритания|ливерпул", "Бирмингем|Birmingham|Birmingham|Великобритания|бирмингем", "Глазго|Glasgow|Glasgow|Великобритания|глазго", "Бристоль|Bristol|Bristol|Великобритания|бристол",
+    "Оксфорд|Oksford|Oxford|Великобритания|оксфорд", "Кембридж|Cambridge|Cambridge|Великобритания|кембридж", "Лидс|Leeds|Leeds|Великобритания|лидс$", "Белфаст|Belfast|Belfast|Великобритания|белфаст", "Корк|Cork|Cork|Ирландия|корк$", "Голуэй|Galway|Galway|Ирландия|голуэй",
+    "Гётеборг|Göteborg|Gothenburg|Швеция|гетеборг,гётеборг,гетеборг", "Мальмё|Malmö|Malmö|Швеция|мальме,мальмё", "Берген|Bergen|Bergen|Норвегия|берген", "Ставангер|Stavanger|Stavanger|Норвегия|ставангер", "Тромсё|Tromsø|Tromsø|Норвегия|тромсе,тромсё",
+    "Орхус|Aarhus|Aarhus|Дания|орхус", "Рейкьявик|Reykjavik|Reykjavik|Исландия|рейкьявик", "Тампере|Tampere|Tampere|Финляндия|тампере", "Турку|Turku|Turku|Финляндия|турку", "Рованиеми|Rovaniemi|Rovaniemi|Финляндия|рованиеми",
+    "Тарту|Tartu|Tartu|Эстония|тарту", "Юрмала|Jurmała|Jūrmala|Латвия|юрмал", "Каунас|Kowno|Kaunas|Литва|каунас", "Клайпеда|Kłajpeda|Klaipėda|Литва|клайпед",
+    "Любляна|Lublana|Ljubljana|Словения|любляна", "Блед|Bled|Bled|Словения|блед$", "Скопье|Skopje|Skopje|Северная Македония|скопье", "Охрид|Ochryda|Ohrid|Северная Македония|охрид", "Тирана|Tirana|Tirana|Албания|тиран", "Дуррес|Durrës|Durrës|Албания|дуррес",
+    "Подгорица|Podgorica|Podgorica|Черногория|подгориц", "Будва|Budva|Budva|Черногория|будв", "Котор|Kotor|Kotor|Черногория|котор$,которе", "Тиват|Tivat|Tivat|Черногория|тиват", "Сараево|Sarajewo|Sarajevo|Босния и Герцеговина|сараев", "Мостар|Mostar|Mostar|Босния и Герцеговина|мостар",
+    "Нови-Сад|Nowy Sad|Novi Sad|Сербия|нови-сад,нови сад", "Ниш|Nisz|Niš|Сербия|ниш$", "Приштина|Prisztina|Pristina|Косово|приштин", "Пула|Pula|Pula|Хорватия|пула$,пуле,пулу", "Задар|Zadar|Zadar|Хорватия|задар", "Риека|Rijeka|Rijeka|Хорватия|риек",
+    "Ираклион|Heraklion|Heraklion|Греция|ираклион", "Родос|Rodos|Rhodes|Греция|родос", "Корфу|Korfu|Corfu|Греция|корфу", "Закинф|Zakintos|Zakynthos|Греция|закинф,закинт", "Санторини|Santoryn|Santorini|Греция|санторин", "Ханья|Chania|Chania|Греция|ханья,ханья", "Миконос|Mykonos|Mykonos|Греция|миконос",
+    "Клуж-Напока|Kluż-Napoka|Cluj-Napoca|Румыния|клуж", "Брашов|Braszów|Brașov|Румыния|брашов", "Тимишоара|Timișoara|Timișoara|Румыния|тимишоар", "Констанца|Konstanca|Constanța|Румыния|констанц", "Варна|Warna|Varna|Болгария|варн", "Пловдив|Płowdiw|Plovdiv|Болгария|пловдив", "Бургас|Burgas|Burgas|Болгария|бургас", "Банско|Bansko|Bansko|Болгария|банско",
+    "Дебрецен|Debreczyn|Debrecen|Венгрия|дебрецен", "Сегед|Szeged|Szeged|Венгрия|сегед", "Балатон|Balaton|Balaton|Венгрия|балатон", "Валлетта|Valletta|Valletta|Мальта|валлетт", "Фару|Faro|Faro|Португалия|фару$", "Брага|Braga|Braga|Португалия|брага$", "Мадейра|Madera|Madeira|Португалия|мадейр",
+    "Аликанте|Alicante|Alicante|Испания|аликанте", "Пальма|Palma|Palma|Испания|пальм", "Ибица|Ibiza|Ibiza|Испания|ибиц", "Гранада|Grenada|Granada|Испания|гранад", "Бильбао|Bilbao|Bilbao|Испания|бильбао", "Тенерифе|Teneryfa|Tenerife|Испания|тенерифе", "Гран-Канария|Gran Canaria|Gran Canaria|Испания|гран-канар,гран канар", "Бенидорм|Benidorm|Benidorm|Испания|бенидорм", "Сарагоса|Saragossa|Zaragoza|Испания|сарагос", "Мурсия|Murcja|Murcia|Испания|мурси", "Торревьеха|Torrevieja|Torrevieja|Испания|торревьех",
+    "Турин|Turyn|Turin|Италия|турин", "Болонья|Bolonia|Bologna|Италия|болонь", "Верона|Werona|Verona|Италия|верон", "Генуя|Genua|Genoa|Италия|генуя,генуе,генуи", "Пиза|Piza|Pisa|Италия|пиза$,пизе,пизу,пизы", "Бари|Bari|Bari|Италия|бари$", "Палермо|Palermo|Palermo|Италия|палермо", "Катания|Katania|Catania|Италия|катани", "Римини|Rimini|Rimini|Италия|римини", "Сорренто|Sorrento|Sorrento|Италия|сорренто", "Кальяри|Cagliari|Cagliari|Италия|кальяри", "Комо|Como|Como|Италия|комо$",
+    "Тулуза|Tuluza|Toulouse|Франция|тулуз", "Бордо|Bordeaux|Bordeaux|Франция|бордо$", "Страсбург|Strasburg|Strasbourg|Франция|страсбург", "Канны|Cannes|Cannes|Франция|канн", "Монпелье|Montpellier|Montpellier|Франция|монпелье", "Нант|Nantes|Nantes|Франция|нант$", "Лилль|Lille|Lille|Франция|лилль",
+    "Мармарис|Marmaris|Marmaris|Турция|мармарис", "Фетхие|Fethiye|Fethiye|Турция|фетхие", "Аланья|Alanya|Alanya|Турция|аланья,аланий", "Кемер|Kemer|Kemer|Турция|кемер", "Белек|Belek|Belek|Турция|белек", "Сиде|Side|Side|Турция|сиде$", "Измир|Izmir|Izmir|Турция|измир", "Каппадокия|Kapadocja|Cappadocia|Турция|каппадоки", "Трабзон|Trabzon|Trabzon|Турция|трабзон",
+    "Дахаб|Dahab|Dahab|Египет|дахаб", "Александрия|Aleksandria|Alexandria|Египет|александри", "Луксор|Luksor|Luxor|Египет|луксор", "Эль-Гуна|El Gouna|El Gouna|Египет|эль-гуна,эль гуна", "Марса-Алам|Marsa Alam|Marsa Alam|Египет|марса-алам,марса алам", "Асуан|Asuan|Aswan|Египет|асуан",
+    "Шарджа|Szardża|Sharjah|Объединённые Арабские Эмираты|шардж", "Рас-эль-Хайма|Ras Al Chajma|Ras Al Khaimah|Объединённые Арабские Эмираты|рас-эль-хайм,рас эль хайм", "Доха|Doha|Doha|Катар|доха$,дохе,дохи", "Маскат|Maskat|Muscat|Оман|маскат", "Амман|Amman|Amman|Иордания|амман", "Акаба|Akaba|Aqaba|Иордания|акаб", "Петра|Petra|Petra|Иордания|петра$", "Хайфа|Hajfa|Haifa|Израиль|хайф", "Эйлат|Ejlat|Eilat|Израиль|эйлат", "Бейрут|Bejrut|Beirut|Ливан|бейрут", "Эр-Рияд|Rijad|Riyadh|Саудовская Аравия|эр-рияд,рияд", "Джидда|Dżudda|Jeddah|Саудовская Аравия|джидд",
+    "Самуи|Koh Samui|Koh Samui|Таиланд|самуи", "Краби|Krabi|Krabi|Таиланд|краби", "Чиангмай|Chiang Mai|Chiang Mai|Таиланд|чиангмай,чиангмай", "Пхи-Пхи|Phi Phi|Phi Phi|Таиланд|пхи-пхи", "Дананг|Da Nang|Da Nang|Вьетнам|дананг", "Фукуок|Phu Quoc|Phu Quoc|Вьетнам|фукуок", "Далат|Da Lat|Da Lat|Вьетнам|далат", "Хойан|Hoi An|Hoi An|Вьетнам|хойан,хой ан", "Фантхьет|Phan Thiet|Phan Thiet|Вьетнам|фантхьет,муйне",
+    "Денпасар|Denpasar|Denpasar|Индонезия|денпасар", "Убуд|Ubud|Ubud|Индонезия|убуд", "Джакарта|Dżakarta|Jakarta|Индонезия|джакарт", "Куала-Лумпур|Kuala Lumpur|Kuala Lumpur|Малайзия|куала-лумпур,куала лумпур", "Лангкави|Langkawi|Langkawi|Малайзия|лангкави", "Манила|Manila|Manila|Филиппины|манил", "Себу|Cebu|Cebu|Филиппины|себу$", "Боракай|Boracay|Boracay|Филиппины|боракай",
+    "Дели|Delhi|Delhi|Индия|дели$", "Мумбаи|Bombaj|Mumbai|Индия|мумбаи,бомбей", "Гоа|Goa|Goa|Индия|гоа$", "Коломбо|Kolombo|Colombo|Шри-Ланка|коломбо", "Катманду|Katmandu|Kathmandu|Непал|катманду", "Мале|Male|Malé|Мальдивы|мале$", "Тайбэй|Tajpej|Taipei|Тайвань|тайбэй,тайпей", "Осака|Osaka|Osaka|Япония|осака", "Киото|Kioto|Kyoto|Япония|киото", "Пусан|Pusan|Busan|Южная Корея|пусан", "Чеджу|Czedżu|Jeju|Южная Корея|чеджу", "Ухань|Wuhan|Wuhan|Китай|ухан", "Чэнду|Chengdu|Chengdu|Китай|чэнду,ченду", "Санья|Sanya|Sanya|Китай|санья", "Сиань|Xi'an|Xi'an|Китай|сиань", "Гонконг|Hongkong|Hong Kong|Гонконг|гонконг", "Улан-Батор|Ułan Bator|Ulaanbaatar|Монголия|улан-батор,улан батор",
+    "Казань|Kazań|Kazan|Россия|казан", "Екатеринбург|Jekaterynburg|Yekaterinburg|Россия|екатеринбург", "Новосибирск|Nowosybirsk|Novosibirsk|Россия|новосибирск", "Калининград|Kaliningrad|Kaliningrad|Россия|калининград", "Нижний Новгород|Niżny Nowogród|Nizhny Novgorod|Россия|нижний новгород,нижнем новгород,нижнего новгород", "Краснодар|Krasnodar|Krasnodar|Россия|краснодар", "Самара|Samara|Samara|Россия|самар", "Уфа|Ufa|Ufa|Россия|уфа$,уфе,уфу", "Ростов-на-Дону|Rostów nad Donem|Rostov-on-Don|Россия|ростов", "Владивосток|Władywostok|Vladivostok|Россия|владивосток", "Мурманск|Murmańsk|Murmansk|Россия|мурманск", "Сочи|Soczi|Sochi|Россия|сочи$",
+    "Одесса|Odessa|Odesa|Украина|одесс", "Харьков|Charków|Kharkiv|Украина|харьков", "Днепр|Dnipro|Dnipro|Украина|днепр", "Ужгород|Użhorod|Uzhhorod|Украина|ужгород", "Брест|Brześć|Brest|Беларусь|брест$,бреста,бресте", "Гродно|Grodno|Hrodna|Беларусь|гродно", "Гомель|Homel|Gomel|Беларусь|гомел", "Витебск|Witebsk|Vitebsk|Беларусь|витебск", "Кишинёв|Kiszyniów|Chișinău|Молдова|кишинев,кишинёв",
+    "Кутаиси|Kutaisi|Kutaisi|Грузия|кутаис", "Казбеги|Kazbegi|Kazbegi|Грузия|казбеги", "Гюмри|Giumri|Gyumri|Армения|гюмри", "Гянджа|Gandża|Ganja|Азербайджан|гянджа", "Самарканд|Samarkanda|Samarkand|Узбекистан|самарканд", "Бухара|Buchara|Bukhara|Узбекистан|бухар", "Хива|Chiwa|Khiva|Узбекистан|хива$", "Шымкент|Szymkent|Shymkent|Казахстан|шымкент", "Караганда|Karaganda|Karaganda|Казахстан|караганд", "Актау|Aktau|Aktau|Казахстан|актау", "Бишкек|Biszkek|Bishkek|Киргизия|бишкек", "Каракол|Karakol|Karakol|Киргизия|каракол", "Душанбе|Duszanbe|Dushanbe|Таджикистан|душанбе",
+    "Чикаго|Chicago|Chicago|США|чикаго", "Сан-Франциско|San Francisco|San Francisco|США|сан-франциско,сан франциско", "Вашингтон|Waszyngton|Washington|США|вашингтон", "Лас-Вегас|Las Vegas|Las Vegas|США|лас-вегас,лас вегас", "Орландо|Orlando|Orlando|США|орландо", "Бостон|Boston|Boston|США|бостон", "Сиэтл|Seattle|Seattle|США|сиэтл", "Торонто|Toronto|Toronto|Канада|торонто", "Монреаль|Montreal|Montreal|Канада|монреал", "Ванкувер|Vancouver|Vancouver|Канада|ванкувер",
+    "Буэнос-Айрес|Buenos Aires|Buenos Aires|Аргентина|буэнос-айрес,буэнос айрес", "Рио-де-Жанейро|Rio de Janeiro|Rio de Janeiro|Бразилия|рио-де-жанейро,рио де жанейро", "Сан-Паулу|São Paulo|São Paulo|Бразилия|сан-паулу,сан паулу", "Лима|Lima|Lima|Перу|лима$", "Богота|Bogota|Bogotá|Колумбия|богота", "Кейптаун|Kapsztad|Cape Town|Южная Африка|кейптаун", "Найроби|Nairobi|Nairobi|Кения|найроби", "Занзибар|Zanzibar|Zanzibar|Танзания|занзибар", "Касабланка|Casablanca|Casablanca|Марокко|касабланк", "Агадир|Agadir|Agadir|Марокко|агадир", "Сидней|Sydney|Sydney|Австралия|сидней", "Мельбурн|Melbourne|Melbourne|Австралия|мельбурн", "Окленд|Auckland|Auckland|Новая Зеландия|окленд"
+  ];
+  CY = CY.concat(CY2);
   var STOP = { "в": 1, "во": 1, "на": 1, "из": 1, "и": 1, "по": 1, "с": 1, "со": 1, "через": 1, "транзит": 0 };
 
   function norm(s) { return String(s || "").toLowerCase().replace(/ё/g, "е"); }
@@ -66,6 +101,7 @@
   countries.forEach(function (c) {
     if (byRu[c.ru]) { byRu[c.ru].st += "," + c.st; } else { byRu[c.ru] = c; cList.push(c); }
   });
+  var seenCy = {}; CY = CY.filter(function (r) { var k = r.split("|")[0]; if (seenCy[k]) return false; seenCy[k] = 1; return true; });
   var cities = CY.map(function (r) { var p = r.split("|"); return { ru: p[0], pl: p[1], en: p[2], country: p[3], st: p[4] }; });
 
   function esc(a) { return a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
@@ -129,27 +165,22 @@
     if (!note) return res;
     var head = note, comment = "", dot = note.indexOf("·"), canonical = dot >= 0;
     if (canonical) { head = note.slice(0, dot).trim(); comment = note.slice(dot + 1).trim(); }
-    var f = find(head), hasC = false, viaCity = null, weak = false, cityHit = null;
+    var f = find(head), hasC = false, viaCity = null, weak = false, cityRefs = [], guess = false;
     f.hits.forEach(function (h) {
       if (h.al.kind === "c") { if (res.countries.indexOf(h.al.ref) < 0) res.countries.push(h.al.ref); hasC = true; if (h.al.weak) weak = true; }
-      else if (!cityHit) cityHit = h.al.ref;
+      else if (cityRefs.indexOf(h.al.ref) < 0) cityRefs.push(h.al.ref);
     });
-    if (cityHit) {
-      res.city = { ru: cityHit.ru, pl: cityHit.pl, en: cityHit.en };
-      if (!hasC && cityHit.cref) { res.countries.push(cityHit.cref); viaCity = true; }
-    }
-    var rest = cleanPieces(leftover(head, f.hits));
-    if (canonical) {
-      if (!res.city && rest.length) { res.city = { ru: rest[0], pl: rest[0], en: rest[0] }; rest = rest.slice(1); }
-      res.comment = comment || rest.join(", ");
-    } else {
-      if (!res.city && hasC) {
-        var ci = -1; rest.forEach(function (p, i) { if (ci < 0 && CAPW.test(p) && p.length > 2) ci = i; });
-        if (ci >= 0) { res.city = { ru: rest[ci], pl: rest[ci], en: rest[ci] }; rest.splice(ci, 1); }
-      }
-      res.comment = rest.join(", ");
-    }
-    if (res.countries.length) res.conf = (viaCity || weak) ? "q" : "ok";
+    var cn = cityRefs.map(function (c) { return { ru: c.ru, pl: c.pl, en: c.en }; });
+    if (!hasC && cityRefs.length) { cityRefs.forEach(function (c) { if (c.cref && res.countries.indexOf(c.cref) < 0) res.countries.push(c.cref); }); viaCity = true; }
+    var rest = cleanPieces(leftover(head, f.hits)), cmt = [];
+    /* незнакомые слова с большой буквы рядом со страной или городом считаем городами */
+    rest.forEach(function (p) {
+      if (canonical || ((hasC || cityRefs.length) && CAPW.test(p) && p.length > 2)) { cn.push({ ru: p, pl: p, en: p }); if (!canonical && cityRefs.length) guess = true; }
+      else cmt.push(p);
+    });
+    if (cn.length) res.city = { ru: cn.map(function (c) { return c.ru; }).join(" - "), pl: cn.map(function (c) { return c.pl; }).join(" - "), en: cn.map(function (c) { return c.en; }).join(" - ") };
+    res.comment = canonical ? comment : cmt.join(", ");
+    if (res.countries.length) res.conf = (viaCity || weak || guess) ? "q" : "ok";
     return res;
   }
   /* русская запись для хранения: «Страна, Город · комментарий» */
