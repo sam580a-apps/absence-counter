@@ -1,12 +1,14 @@
 /* Service worker: оболочка приложения открывается без сети.
    Данные берутся только с сервера (онлайн-режим), запросы к Supabase не перехватываются.
    Номер версии: менять в двух местах, index.html (APP_VERSION) и здесь (APP_VERSION). */
-var APP_VERSION = 3;
+var APP_VERSION = 4;
 var VERSION = "ac-v" + APP_VERSION;
 var SHELL = [
   "./",
   "index.html",
   "calc.js",
+  "geo.js",
+  "doc.js",
   "manifest.webmanifest",
   "vendor/supabase.js",
   "icons/icon-192.png",
