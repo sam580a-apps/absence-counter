@@ -1,7 +1,8 @@
 /* Service worker: оболочка приложения открывается без сети.
    Данные берутся только с сервера (онлайн-режим), запросы к Supabase не перехватываются.
-   При каждом релизе меняйте VERSION. */
-var VERSION = "ac-v2";
+   Номер версии: менять в двух местах, index.html (APP_VERSION) и здесь (APP_VERSION). */
+var APP_VERSION = 3;
+var VERSION = "ac-v" + APP_VERSION;
 var SHELL = [
   "./",
   "index.html",
@@ -14,7 +15,12 @@ var SHELL = [
 ];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  /* cache: "reload" обходит HTTP-кэш браузера (GitHub Pages отдаёт max-age=600), иначе в кэш попадут старые копии */
+  e.waitUntil(
+    caches.open(VERSION)
+      .then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); })); })
+      .then(function () { return self.skipWaiting(); })
+  );
 });
 
 self.addEventListener("activate", function (e) {
@@ -32,7 +38,8 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return; /* Supabase и шрифты не трогаем */
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      var net = fetch(req).then(function (res) {
+      /* stale-while-revalidate, но сеть спрашиваем в обход HTTP-кэша */
+      var net = fetch(new Request(req.url, { cache: "no-cache" })).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(VERSION).then(function (c) { c.put(req, copy); });

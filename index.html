@@ -162,6 +162,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .sheet .bigv { font-size: 40px; font-weight: 500; letter-spacing: -.02em; line-height: 1; } .sheet .bigv small { font-size: 15px; font-weight: 400; color: var(--soft); margin-left: 6px; letter-spacing: 0; }
 .sheet p { margin: 0; font-size: 15px; line-height: 1.5; color: #3c4160; }
 .sheetform { display: flex; flex-direction: column; gap: 14px; }
+.ver { text-align: center; font-size: 12px; color: rgba(255,255,255,.8); margin-top: -6px; }
 .sheetsec { display: flex; flex-direction: column; gap: 14px; }
 .sheet .btn.primary { height: 52px; border-radius: 16px; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -317,6 +318,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
       </div>
 
       <div class="actions"><button class="btn danger" id="logout" type="button">Выйти из аккаунта</button></div>
+      <div class="ver" id="app-ver"></div>
     </section>
   </div>
 </main>
@@ -397,12 +399,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   "use strict";
   var SUPABASE_URL = "https://dgtowejjetrtwoetqpks.supabase.co";
   var SUPABASE_KEY = "sb_publishable_HrD_asOEpiBRwTSQXWUTtg_Q6QicL0T";
+  /* менять в двух местах: index.html и sw.js */
+  var APP_VERSION = 3;
   var C = window.ACCalc;
   var idx = C.idx, iso = C.iso, valid = C.valid, fmt = C.fmt, fmtI = C.fmtI, fmtShort = C.fmtShort, todayIdx = C.todayIdx, addYears = C.addYears, dn = C.dn, nd = C.nd, tripKind = C.tripKind;
   var $ = function (id) { return document.getElementById(id); };
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
-  var S = { uid: null, settings: { start: "", consecLimit: 180, totalLimit: 300 }, trips: [], periods: [], loaded: false,
+  var S = { d: 0, uid: null, settings: { start: "", consecLimit: 180, totalLimit: 300 }, trips: [], periods: [], loaded: false,
             tab: "home", sub: "trips", editT: null, editP: null, delT: null, delP: null, enrollId: null, replaceTimer: null };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -453,7 +457,16 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     });
     window.scrollTo(0, 0);
   }
-  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) { b.onclick = function () { setTab(b.getAttribute("data-tab")); }; });
+  /* Кнопка «Назад» (Android): закрывает окно, затем возвращает на прошлую вкладку, из главной выходит из приложения.
+     В state каждой записи истории лежит {tab, layer, d}: d это число записей над базовой. */
+  function hState() { return history.state && typeof history.state.d === "number" ? history.state : { tab: "home", layer: null, d: 0 }; }
+  function goTab(t) {
+    if (t === S.tab) return;
+    if (t === "home" && S.d > 0) { history.go(-S.d); return; }
+    S.d += 1; history.pushState({ tab: t, layer: null, d: S.d }, "");
+    setTab(t);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab[data-tab]"), function (b) { b.onclick = function () { goTab(b.getAttribute("data-tab")); }; });
   function setSub(s) {
     S.sub = s;
     $("sec-trips").hidden = s !== "trips"; $("sec-periods").hidden = s !== "periods";
@@ -615,7 +628,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     S.uid = uid; lsSet("ac.uid", uid);
     S.loaded = false; S.trips = []; S.periods = []; S.settings = { start: "", consecLimit: 180, totalLimit: 300 };
     loadCache();
-    showScreen("app"); paintOnline(); setTab("home"); setSub("trips"); renderAll();
+    showScreen("app"); paintOnline(); S.d = 0; try { history.replaceState({ tab: "home", layer: null, d: 0 }, ""); } catch (e) {} setTab("home"); setSub("trips"); renderAll();
     pull();
   }
 
@@ -1007,16 +1020,38 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     $("sh-b-trip").setAttribute("aria-pressed", String(t === "trip")); $("sh-b-plan").setAttribute("aria-pressed", String(t === "plan"));
     if (t === "plan") renderPlanner();
   }
-  function openSheet(t) { $("info").hidden = true; $("sheet").hidden = false; sheetTab(t); lockScroll(); }
-  function closeSheet() { $("sheet").hidden = true; lockScroll(); }
+  function pushLayer(name) { S.d += 1; history.pushState({ tab: S.tab, layer: name, d: S.d }, ""); }
+  function hideSheetUI() { if (S.editT) resetTripForm(); $("sheet").hidden = true; lockScroll(); maybeReload(); }
+  function hideInfoUI() { $("info").hidden = true; lockScroll(); maybeReload(); }
+  function openSheet(t) {
+    if ($("sheet").hidden) { $("info").hidden = true; $("sheet").hidden = false; pushLayer("sheet"); }
+    sheetTab(t); lockScroll();
+  }
+  function closeSheet() {
+    if ($("sheet").hidden) return;
+    if (hState().layer === "sheet") history.back(); else hideSheetUI();
+  }
+  function closeInfo() {
+    if ($("info").hidden) return;
+    if (hState().layer === "info") history.back(); else hideInfoUI();
+  }
   function showInfo(key) {
     var d = infoData(key); if (!d) return;
     $("info-title").textContent = d.title;
     $("info-big").hidden = d.big == null; $("info-big").innerHTML = d.big == null ? "" : esc(d.big) + (d.small ? "<small>" + esc(d.small) + "</small>" : "");
     $("info-bar").hidden = d.pct == null; if (d.pct != null) $("info-bar").firstChild.style.width = Math.max(0, Math.min(100, d.pct)).toFixed(1) + "%";
     $("info-text").innerHTML = d.text.filter(Boolean).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
-    $("info").hidden = false; lockScroll();
+    if ($("info").hidden) { $("info").hidden = false; pushLayer("info"); }
+    lockScroll();
   }
+  window.addEventListener("popstate", function (e) {
+    if (!S.uid) return;
+    var st = e.state && typeof e.state.d === "number" ? e.state : { tab: "home", layer: null, d: 0 };
+    S.d = st.d;
+    if (!$("sheet").hidden && st.layer !== "sheet") hideSheetUI();
+    if (!$("info").hidden && st.layer !== "info") hideInfoUI();
+    if (st.tab !== S.tab) setTab(st.tab);
+  });
   $("tab-add").onclick = function () { resetTripForm(); say("tf-msg", ""); openSheet("trip"); };
   $("open-plan").onclick = function () { openSheet("plan"); };
   $("sh-b-trip").onclick = function () { sheetTab("trip"); };
@@ -1024,9 +1059,27 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   document.addEventListener("click", function (e) {
     var ic = e.target.closest("[data-info]"); if (ic) { showInfo(ic.getAttribute("data-info")); return; }
     var cl = e.target.closest("[data-close]");
-    if (cl) { if (cl.getAttribute("data-close") === "info") { $("info").hidden = true; lockScroll(); } else { if (S.editT) resetTripForm(); closeSheet(); } }
+    if (cl) { if (cl.getAttribute("data-close") === "info") closeInfo(); else closeSheet(); }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("info").hidden = true; closeSheet(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeInfo(); closeSheet(); } });
+
+  /* ---------- обновление приложения ---------- */
+  var reloadPending = false, reloading = false;
+  function busy() {
+    if (!$("sheet").hidden || !$("info").hidden) return true;
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    if (S.editT || S.editP) return true;
+    var ids = ["login-pass", "mfa-code", "enroll-code", "pw-new", "pw-rep", "tf-out", "tf-in", "tf-place", "pf-from", "pf-to", "pf-label", "data-box"];
+    return ids.some(function (id) { return $(id) && $(id).value; });
+  }
+  function maybeReload() {
+    if (!reloadPending || reloading) return;
+    if (busy()) return;
+    reloading = true; location.reload();
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) maybeReload(); });
+  $("app-ver").textContent = "Версия приложения: " + APP_VERSION;
 
   /* ---------- отрисовка ---------- */
   function renderAll() {
@@ -1035,7 +1088,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
     renderDashboard(r); renderTimeline(r); renderPlanner(); renderTrips(r); renderPeriods(); fillSettings();
   }
   document.addEventListener("click", function (e) {
-    if (e.target.closest("#go-settings")) { setTab("settings"); setTimeout(function () { $("s-start").focus(); }, 150); }
+    if (e.target.closest("#go-settings")) { goTab("settings"); setTimeout(function () { $("s-start").focus(); }, 150); }
   });
 
   /* страница, оставленная открытой через полночь или Новый год, пересчитывает «сегодня» сама */
@@ -1055,7 +1108,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   })();
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController) { hadController = true; return; } /* первая установка: перезагрузка не нужна */
+      reloadPending = true; maybeReload();
+    });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
+    });
   }
 })();
 </script>
