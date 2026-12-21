@@ -1,7 +1,7 @@
 /* Service worker: оболочка приложения открывается без сети.
    Данные берутся только с сервера (онлайн-режим), запросы к Supabase не перехватываются.
    Номер версии: менять в двух местах, index.html (APP_VERSION) и здесь (APP_VERSION). */
-var APP_VERSION = 6;
+var APP_VERSION = 7;
 var VERSION = "ac-v" + APP_VERSION;
 var SHELL = [
   "./",

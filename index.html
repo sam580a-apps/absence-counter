@@ -162,7 +162,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .sheet { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
 .sheet .bd { position: absolute; inset: 0; background: rgba(37,41,67,.55); }
 .sheet .pn { position: relative; width: 100%; max-width: 560px; background: #fff; border-radius: 28px 28px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px)); max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; color: var(--navy); }
-.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: #dee0ed; margin: 0 auto 2px; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: #dee0ed; margin: 0 auto 2px; position: relative; touch-action: none; }
+.sheet .grab::after { content: ""; position: absolute; left: -90px; right: -90px; top: -12px; bottom: -14px; }
+.sheet .hd { touch-action: none; }
 .sheet .hd { display: flex; justify-content: space-between; align-items: center; }
 .sheet h2 { margin: 0; font-size: 20px; font-weight: 600; }
 .sheet .x { width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; background: transparent; color: var(--soft); font-size: 22px; cursor: pointer; }
@@ -178,8 +180,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .srow .v { font-size: 14px; color: var(--soft); white-space: nowrap; }
 .srow .ch { color: var(--soft); flex: none; }
 .srow.static { cursor: default; }
-.srow .logout { flex: 1; text-align: left; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #B3354F; min-height: 54px; padding: 0; cursor: pointer; }
-.srow .v#app-ver { font-size: 12px; }
+.srow.logout { justify-content: center; text-align: center; font-weight: 600; color: #B3354F; }
 .ver { text-align: center; font-size: 12px; color: rgba(255,255,255,.8); margin-top: -6px; }
 .sheetsec { display: flex; flex-direction: column; gap: 14px; }
 .sheet .btn.primary { height: 52px; border-radius: 16px; font-size: 16px; }
@@ -377,7 +378,8 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
         <button class="srow" type="button" data-st="pw"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></span><span class="t">Пароль и защита</span><span class="v" id="sv-pw"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button class="srow" type="button" data-st="data"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span><span class="t">Резервная копия и импорт</span><span class="v"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-      <div class="panel srows"><div class="srow static"><button class="logout" id="logout" type="button">Выйти из аккаунта</button><span class="v" id="app-ver"></span></div></div>
+      <div class="panel srows"><button class="srow logout" id="logout" type="button">Выйти из аккаунта</button></div>
+      <div class="ver" id="app-ver"></div>
     </section>
   </div>
 </main>
@@ -502,7 +504,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
   var SUPABASE_URL = "https://dgtowejjetrtwoetqpks.supabase.co";
   var SUPABASE_KEY = "sb_publishable_HrD_asOEpiBRwTSQXWUTtg_Q6QicL0T";
   /* менять в двух местах: index.html и sw.js */
-  var APP_VERSION = 6;
+  var APP_VERSION = 7;
   var C = window.ACCalc;
   var idx = C.idx, iso = C.iso, valid = C.valid, fmt = C.fmt, fmtI = C.fmtI, fmtShort = C.fmtShort, todayIdx = C.todayIdx, addYears = C.addYears, dn = C.dn, nd = C.nd, tripKind = C.tripKind;
   var $ = function (id) { return document.getElementById(id); };
@@ -831,11 +833,12 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
         h += '<div class="tick' + (n === 0 ? " first" : (n === ticks.length - 1 ? " last" : "")) + '" style="left:' + pos(i).toFixed(3) + '%"><span>' + (dup ? "" : yl) + "</span></div>";
       });
     } else if (vn > 120) {
-      var d0 = iso(vs), y = Number(d0.slice(0, 4)), m = Number(d0.slice(5, 7)), first = true;
-      for (k = 0; k < 40; k++) {
+      var wpx = Math.max(200, el.clientWidth || 300), per = wpx / vn * 30.4, stp = 1;
+      [1, 2, 3, 6, 12].some(function (c) { stp = c; return c * per >= 50; });
+      var d0 = iso(vs), y = Number(d0.slice(0, 4)), m = Number(d0.slice(5, 7));
+      for (k = 0; k < 80; k++) {
         var mi = idx(y + "-" + (m < 10 ? "0" : "") + m + "-01"); if (mi > ve) break;
-        if (mi >= vs) h += '<div class="tick' + (pos(mi) < 1 ? " first" : "") + '" style="left:' + pos(mi).toFixed(3) + '%"><span>' + MS[m - 1].replace("мая", "май") + (m === 1 ? " " + String(y).slice(2) : "") + "</span></div>";
-        if (mi >= vs) first = false;
+        if (mi >= vs && (m - 1) % stp === 0) h += '<div class="tick' + (pos(mi) < 1 ? " first" : "") + '" style="left:' + pos(mi).toFixed(3) + '%"><span>' + (stp >= 12 ? String(y) : MS[m - 1].replace("мая", "май") + (m === 1 ? " " + String(y).slice(2) : "")) + "</span></div>";
         m++; if (m > 12) { m = 1; y++; }
       }
     } else {
@@ -1522,6 +1525,35 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     if (cl) { var cv = cl.getAttribute("data-close"); if (cv === "info") closeInfo(); else if (cv === "ex") closeEx(); else if (cv === "st") closeSt(); else closeSheet(); }
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeInfo(); closeEx(); closeSt(); closeSheet(); } });
+
+  /* ---------- закрытие шторок жестом вниз ---------- */
+  (function () {
+    var CL = { sheet: function () { closeSheet(); }, info: function () { closeInfo(); }, ex: function () { closeEx(); }, st: function () { closeSt(); } };
+    var g = null;
+    document.addEventListener("pointerdown", function (e) {
+      if (e.button > 0 || e.target.closest("button, input, textarea, select, label")) return;
+      var z = e.target.closest(".sheet .grab, .sheet .hd"); if (!z) return;
+      var sh = z.closest(".sheet"), pn = sh.querySelector(".pn"); if (!pn || !CL[sh.id]) return;
+      g = { sh: sh, pn: pn, y0: e.clientY, dy: 0, t0: Date.now(), id: e.pointerId, z: z };
+      try { z.setPointerCapture(e.pointerId); } catch (x) {}
+      pn.style.transition = "none";
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!g || e.pointerId !== g.id) return;
+      g.dy = Math.max(0, e.clientY - g.y0); g.pn.style.transform = "translateY(" + g.dy + "px)";
+    });
+    function up(e) {
+      if (!g || e.pointerId !== g.id) return;
+      var o = g; g = null;
+      var fast = (Date.now() - o.t0) < 300 && o.dy > 40;
+      o.pn.style.transition = "transform .18s ease-out";
+      if (o.dy > 100 || fast) {
+        o.pn.style.transform = "translateY(100%)";
+        setTimeout(function () { CL[o.sh.id](); o.pn.style.transition = ""; o.pn.style.transform = ""; }, 180);
+      } else { o.pn.style.transform = ""; setTimeout(function () { o.pn.style.transition = ""; }, 200); }
+    }
+    document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  })();
 
   /* ---------- обновление приложения ---------- */
   var reloadPending = false, reloading = false;
