@@ -112,6 +112,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
 /* шкала */
 .tl { position: relative; height: 66px; margin: 16px 0 2px; }
+.cardhead .ctl { display: flex; align-items: center; gap: 4px; }
+.rst { height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid #3a4efb; background: #fff; color: #3a4efb; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tlmap { margin-top: 6px; padding-bottom: 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tlmap .mm { position: relative; height: 10px; border-radius: 5px; background: #e9ebf6; margin: 6px 0 3px; }
+.tlmap .win { position: absolute; top: -4px; height: 18px; min-width: 18px; border-radius: 6px; border: 2px solid #3a4efb; background: rgba(58,78,251,.18); box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.tlmap .win::after { content: ""; width: 12px; height: 2px; border-radius: 1px; background: #3a4efb; box-shadow: 0 -3px 0 #3a4efb, 0 3px 0 #3a4efb; }
+.tlmap .lab { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--soft); }
 .tl .track { position: absolute; left: 0; right: 0; top: 20px; height: 18px; background: #e9ebf6; border-radius: 6px; }
 .tl .per { position: absolute; height: 5px; border-radius: 3px; }
 .per.p1 { top: 1px; background: #3a4efb; } .per.p5 { top: 7px; background: #8a93f7; } .per.p0 { top: 13px; background: #b9bed6; }
@@ -162,6 +169,17 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .sheet .bigv { font-size: 40px; font-weight: 500; letter-spacing: -.02em; line-height: 1; } .sheet .bigv small { font-size: 15px; font-weight: 400; color: var(--soft); margin-left: 6px; letter-spacing: 0; }
 .sheet p { margin: 0; font-size: 15px; line-height: 1.5; color: #3c4160; }
 .sheetform { display: flex; flex-direction: column; gap: 14px; }
+.srows { padding: 0 16px; gap: 0; }
+.srow { display: flex; align-items: center; gap: 12px; min-height: 54px; width: 100%; border: 0; border-bottom: 1px solid #eef0f8; background: transparent; color: var(--fg); font: inherit; font-size: 15px; text-align: left; cursor: pointer; padding: 0; }
+.srow:last-child { border-bottom: 0; }
+.srow .ic { width: 22px; height: 22px; color: #3A4EFB; flex: none; display: flex; }
+.srow .ic svg, .srow .ch { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.srow .t { flex: 1; min-width: 0; }
+.srow .v { font-size: 14px; color: var(--soft); white-space: nowrap; }
+.srow .ch { color: var(--soft); flex: none; }
+.srow.static { cursor: default; }
+.srow .logout { flex: 1; text-align: left; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #B3354F; min-height: 54px; padding: 0; cursor: pointer; }
+.srow .v#app-ver { font-size: 12px; }
 .ver { text-align: center; font-size: 12px; color: rgba(255,255,255,.8); margin-top: -6px; }
 .sheetsec { display: flex; flex-direction: column; gap: 14px; }
 .sheet .btn.primary { height: 52px; border-radius: 16px; font-size: 16px; }
@@ -290,8 +308,9 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     <section id="tab-home" class="page">
       <div id="status"></div>
       <div class="card" id="tl-panel">
-        <div class="cardhead"><span id="tl-range"></span><button type="button" class="ib" data-info="timeline" aria-label="Пояснение"><span>i</span></button></div>
+        <div class="cardhead"><span id="tl-range"></span><span class="ctl"><button type="button" class="rst" id="tl-reset" hidden>Весь период</button><button type="button" class="ib" data-info="timeline" aria-label="Пояснение"><span>i</span></button></span></div>
         <div class="tl" id="tl"></div>
+        <div class="tlmap" id="tl-map" hidden></div>
       </div>
       <div class="page" id="tiles" style="gap:12px"></div>
       <button type="button" class="plan-btn" id="open-plan">Проверить будущую поездку<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -351,45 +370,49 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     <!-- Настройки -->
     <section id="tab-settings" class="page" hidden>
       <h2 class="title">Настройки</h2>
-
-      <div class="panel">
-        <h3>Пять лет и лимиты</h3>
-        <label for="s-start">Дата начала пяти лет<input id="s-start" type="date"></label>
-        <div class="row2">
-          <label for="s-consec">Лимит подряд, дней<input id="s-consec" type="number" inputmode="numeric" min="1" max="1000"></label>
-          <label for="s-total">Лимит всего, дней<input id="s-total" type="number" inputmode="numeric" min="1" max="2000"></label>
-        </div>
-        <div class="hint">Месяц считается как 30 дней: 6 месяцев это 180 дней, 10 месяцев это 300.</div>
-        <div class="msg" id="s-msg" role="status"></div>
-        <div class="actions"><button class="btn primary" id="s-save" type="button">Сохранить</button></div>
+      <div class="panel srows">
+        <button class="srow" type="button" data-st="start"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="t">Начало пяти лет</span><span class="v" id="sv-start"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="srow" type="button" data-st="consec"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></span><span class="t">Лимит подряд</span><span class="v" id="sv-consec"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="srow" type="button" data-st="total"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></span><span class="t">Лимит всего</span><span class="v" id="sv-total"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="srow" type="button" data-st="pw"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg></span><span class="t">Пароль и защита</span><span class="v" id="sv-pw"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="srow" type="button" data-st="data"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span><span class="t">Резервная копия и импорт</span><span class="v"></span><svg class="ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-
-      <div class="panel">
-        <h3>Безопасность</h3>
-        <div class="status-ok">Двойная защита включена</div>
-        <label for="pw-new">Новый пароль<input id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
-        <label for="pw-rep">Повторите пароль<input id="pw-rep" type="password" autocomplete="new-password" minlength="8"></label>
-        <div class="msg" id="pw-msg" role="status"></div>
-        <div class="actions"><button class="btn" id="pw-go" type="button">Сменить пароль</button></div>
-      </div>
-
-      <div class="panel">
-        <h3>Данные</h3>
-        <div class="actions">
-          <button class="btn" id="exp-go" type="button">Скопировать резервную копию</button>
-          <button class="btn" id="imp-toggle" type="button">Импорт</button>
-        </div>
-        <textarea id="data-box" hidden aria-label="Данные в формате JSON" spellcheck="false"></textarea>
-        <div class="actions" id="imp-actions" hidden><button class="btn primary" id="imp-go" type="button">Импортировать</button></div>
-        <div class="hint">Импорт добавляет данные к уже существующим, повторяющиеся поездки и периоды пропускаются.</div>
-        <div class="msg" id="data-msg" role="status"></div>
-      </div>
-
-      <div class="actions"><button class="btn danger" id="logout" type="button">Выйти из аккаунта</button></div>
-      <div class="ver" id="app-ver"></div>
+      <div class="panel srows"><div class="srow static"><button class="logout" id="logout" type="button">Выйти из аккаунта</button><span class="v" id="app-ver"></span></div></div>
     </section>
   </div>
 </main>
+<div class="sheet" id="st" hidden>
+  <div class="bd" data-close="st"></div>
+  <div class="pn" role="dialog" aria-modal="true" aria-labelledby="st-title">
+    <div class="grab"></div>
+    <div class="hd"><h2 id="st-title"></h2><button type="button" class="x" data-close="st" aria-label="Закрыть">✕</button></div>
+    <div id="st-lim" class="sheetsec" hidden>
+      <label for="s-start" id="lb-start">Дата начала пяти лет<input id="s-start" type="date"></label>
+      <label for="s-consec" id="lb-consec">Дней подряд вне Польши<input id="s-consec" type="number" inputmode="numeric" min="1" max="1000"></label>
+      <label for="s-total" id="lb-total">Дней всего за пять лет<input id="s-total" type="number" inputmode="numeric" min="1" max="2000"></label>
+      <div class="hint" id="lim-hint">Месяц считается как 30 дней: 6 месяцев это 180 дней, 10 месяцев это 300.</div>
+      <div class="msg" id="s-msg" role="status"></div>
+      <button class="btn primary" id="s-save" type="button">Сохранить</button>
+    </div>
+    <div id="st-pw" class="sheetsec" hidden>
+      <div class="status-ok">Двойная защита включена</div>
+      <label for="pw-new">Новый пароль<input id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
+      <label for="pw-rep">Повторите пароль<input id="pw-rep" type="password" autocomplete="new-password" minlength="8"></label>
+      <div class="msg" id="pw-msg" role="status"></div>
+      <button class="btn primary" id="pw-go" type="button">Сменить пароль</button>
+    </div>
+    <div id="st-data" class="sheetsec" hidden>
+      <div class="actions">
+        <button class="btn" id="exp-go" type="button">Скопировать резервную копию</button>
+        <button class="btn" id="imp-toggle" type="button">Импорт</button>
+      </div>
+      <textarea id="data-box" hidden aria-label="Данные в формате JSON" spellcheck="false"></textarea>
+      <div class="actions" id="imp-actions" hidden><button class="btn primary" id="imp-go" type="button">Импортировать</button></div>
+      <div class="hint">Импорт добавляет данные к уже существующим, повторяющиеся поездки и периоды пропускаются.</div>
+      <div class="msg" id="data-msg" role="status"></div>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="sheet" hidden>
   <div class="bd" data-close="sheet"></div>
   <div class="pn" role="dialog" aria-modal="true" aria-label="Добавить поездку">
@@ -479,7 +502,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
   var SUPABASE_URL = "https://dgtowejjetrtwoetqpks.supabase.co";
   var SUPABASE_KEY = "sb_publishable_HrD_asOEpiBRwTSQXWUTtg_Q6QicL0T";
   /* менять в двух местах: index.html и sw.js */
-  var APP_VERSION = 5;
+  var APP_VERSION = 6;
   var C = window.ACCalc;
   var idx = C.idx, iso = C.iso, valid = C.valid, fmt = C.fmt, fmtI = C.fmtI, fmtShort = C.fmtShort, todayIdx = C.todayIdx, addYears = C.addYears, dn = C.dn, nd = C.nd, tripKind = C.tripKind;
   var $ = function (id) { return document.getElementById(id); };
@@ -530,6 +553,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
 
   function setTab(t) {
     S.tab = t;
+    if (t !== "home" && S.zv) { S.zv = null; if (S.tlm) renderTimeline(S.tlm.r); }
     ["home", "trips", "settings"].forEach(function (n) { $("tab-" + n).hidden = n !== t; });
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
       if (b.getAttribute("data-tab") === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -784,36 +808,64 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     tiles.innerHTML = h;
   }
 
+  function tlView(r) {
+    var z = S.zv; if (!z || z.n >= r.N) return { s: r.S, n: r.N, z: false };
+    var n = Math.max(14, Math.min(r.N, Math.round(z.n))), st = Math.max(r.S, Math.min(r.E + 1 - n, Math.round(z.s)));
+    return { s: st, n: n, z: n < r.N };
+  }
+  function setZoom(r, st, n) { S.zv = n >= r.N ? null : { s: st, n: n }; renderTimeline(r); }
   function renderTimeline(r) {
     var s = S.settings, el = $("tl");
     $("tl-panel").hidden = !r;
     if (!r) { el.innerHTML = ""; return; }
-    $("tl-range").textContent = "Пять лет: " + fmt(s.start) + " – " + fmtI(r.E);
+    var V = tlView(r), vs = V.s, vn = V.n, ve = vs + vn - 1;
+    function pos(i) { return (i - vs) / vn * 100; }
+    $("tl-range").textContent = V.z ? fmtI(vs) + " – " + fmtI(ve) : "Пять лет: " + fmt(s.start) + " – " + fmtI(r.E);
+    $("tl-reset").hidden = !V.z;
     var h = '<div class="track"></div>', k, ticks = [];
-    for (k = 0; k <= 9; k++) { var ai = addYears(s.start, k); if (ai > r.E + 1 - r.N * 0.07) break; ticks.push(ai); }
-    ticks.push(r.E + 1);
-    ticks.forEach(function (i, n) {
-      var pos = (i - r.S) / r.N * 100;
-      var yl = iso(i).slice(0, 4), dup = n > 0 && n === ticks.length - 1 && iso(ticks[n - 1]).slice(0, 4) === yl;
-      h += '<div class="tick' + (n === 0 ? " first" : (n === ticks.length - 1 ? " last" : "")) + '" style="left:' + pos.toFixed(3) + '%"><span>' + (dup ? "" : yl) + "</span></div>";
-    });
+    if (!V.z) {
+      for (k = 0; k <= 9; k++) { var ai = addYears(s.start, k); if (ai > r.E + 1 - r.N * 0.07) break; ticks.push(ai); }
+      ticks.push(r.E + 1);
+      ticks.forEach(function (i, n) {
+        var yl = iso(i).slice(0, 4), dup = n > 0 && n === ticks.length - 1 && iso(ticks[n - 1]).slice(0, 4) === yl;
+        h += '<div class="tick' + (n === 0 ? " first" : (n === ticks.length - 1 ? " last" : "")) + '" style="left:' + pos(i).toFixed(3) + '%"><span>' + (dup ? "" : yl) + "</span></div>";
+      });
+    } else if (vn > 120) {
+      var d0 = iso(vs), y = Number(d0.slice(0, 4)), m = Number(d0.slice(5, 7)), first = true;
+      for (k = 0; k < 40; k++) {
+        var mi = idx(y + "-" + (m < 10 ? "0" : "") + m + "-01"); if (mi > ve) break;
+        if (mi >= vs) h += '<div class="tick' + (pos(mi) < 1 ? " first" : "") + '" style="left:' + pos(mi).toFixed(3) + '%"><span>' + MS[m - 1].replace("мая", "май") + (m === 1 ? " " + String(y).slice(2) : "") + "</span></div>";
+        if (mi >= vs) first = false;
+        m++; if (m > 12) { m = 1; y++; }
+      }
+    } else {
+      for (k = 0; k < 5; k++) {
+        var di = vs + Math.round(k * (vn - 1) / 4), dd = iso(di);
+        h += '<div class="tick' + (k === 0 ? " first" : (k === 4 ? " last" : "")) + '" style="left:' + pos(di).toFixed(3) + '%"><span>' + Number(dd.slice(8)) + " " + MS[Number(dd.slice(5, 7)) - 1] + "</span></div>";
+      }
+    }
     S.periods.forEach(function (pr) {
       if (!valid(pr.from)) return;
       var fa = idx(pr.from), fb = (pr.ongoing || !valid(pr.to)) ? Math.max(r.t, fa) : idx(pr.to);
-      var ca = Math.max(fa, r.S), cb = Math.min(fb, r.E);
+      var ca = Math.max(fa, vs), cb = Math.min(fb, ve);
       if (ca > cb) return;
-      var left = (ca - r.S) / r.N * 100, w = Math.max(0.3, (cb - ca + 1) / r.N * 100);
+      var left = pos(ca), w = Math.max(0.3, (cb - ca + 1) / vn * 100);
       var cls = pr.weight === 1 ? "p1" : (pr.weight === 0.5 ? "p5" : "p0");
       h += '<div class="per ' + cls + '" data-pid="' + esc(pr.id) + '" style="left:' + left.toFixed(3) + "%;width:" + w.toFixed(3) + '%"></div>';
     });
     r.per.forEach(function (p) {
       if (!p.allLen) return;
-      var left = (p.ca - r.S) / r.N * 100, w = Math.max(0.3, (p.cb - p.ca + 1) / r.N * 100), kd = tripKind(p, s);
+      var ca = Math.max(p.ca, vs), cb = Math.min(p.cb, ve); if (ca > cb) return;
+      var left = pos(ca), w = Math.max(0.3, (cb - ca + 1) / vn * 100), kd = tripKind(p, s);
       h += '<div class="seg ' + (kd === "ok" ? "" : kd) + (p.planned ? " plan" : "") + '" data-id="' + esc(p.tr.id) + '" style="left:' + left.toFixed(3) + "%;width:" + w.toFixed(3) + '%"></div>';
     });
-    if (r.t >= r.S && r.t <= r.E) h += '<div class="today" style="left:' + ((r.t - r.S + 0.5) / r.N * 100).toFixed(3) + '%"><span>сегодня</span></div>';
+    if (r.t >= vs && r.t <= ve) h += '<div class="today" style="left:' + ((r.t - vs + 0.5) / vn * 100).toFixed(3) + '%"><span>сегодня</span></div>';
     h += '<div class="cur" hidden><i></i></div><div class="pop" hidden></div>';
-    S.tlm = { r: r }; el.innerHTML = h;
+    S.tlm = { r: r, v: V }; el.innerHTML = h;
+    var mp = $("tl-map"); mp.hidden = !V.z;
+    if (V.z) {
+      mp.innerHTML = '<div class="mm"><i class="win" style="left:' + ((vs - r.S) / r.N * 100).toFixed(2) + "%;width:" + (vn / r.N * 100).toFixed(2) + '%"></i></div><div class="lab"><span>' + iso(r.S).slice(0, 4) + "</span><span>тяните рамку, чтобы сдвинуть</span><span>" + iso(r.E).slice(0, 4) + "</span></div>";
+    }
   }
 
   function renderPlanner(r0) {
@@ -992,11 +1044,11 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     return { html: blocks.join(""), ids: ids, pids: pids };
   }
   (function () {
-    var el = $("tl"), drag = false;
+    var el = $("tl"), drag = false, ptrs = {}, pinch = null;
     function at(e) {
       var m = S.tlm; if (!m) return;
-      var r = m.r, b = el.getBoundingClientRect(), x = Math.max(0, Math.min(b.width, e.clientX - b.left)), f = x / b.width;
-      var day = r.S + Math.min(r.N - 1, Math.floor(f * r.N)), inf = dayInfo(r, day, Math.ceil(8 / b.width * r.N));
+      var r = m.r, V = m.v, b = el.getBoundingClientRect(), x = Math.max(0, Math.min(b.width, e.clientX - b.left)), f = x / b.width;
+      var day = V.s + Math.min(V.n - 1, Math.floor(f * V.n)), inf = dayInfo(r, day, Math.ceil(8 / b.width * V.n));
       var cur = el.querySelector(".cur"), pop = el.querySelector(".pop"); if (!cur || !pop) return;
       cur.style.left = x + "px"; cur.hidden = false; pop.innerHTML = inf.html; pop.hidden = false;
       pop.style.left = Math.max(0, Math.min(b.width - pop.offsetWidth, x - pop.offsetWidth / 2)) + "px";
@@ -1006,15 +1058,51 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
         n.classList.toggle("hl", inf.ids.indexOf(n.getAttribute("data-id")) >= 0 || inf.pids.indexOf(n.getAttribute("data-pid")) >= 0);
       });
     }
-    function end() {
-      if (!drag) return; drag = false; el.classList.remove("dragging");
+    function hide() {
       var cur = el.querySelector(".cur"), pop = el.querySelector(".pop"); if (cur) cur.hidden = true; if (pop) pop.hidden = true;
       Array.prototype.forEach.call(el.querySelectorAll(".hl"), function (n) { n.classList.remove("hl"); });
     }
-    el.addEventListener("pointerdown", function (e) { if (e.button > 0) return; drag = true; el.classList.add("dragging"); try { el.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
-    el.addEventListener("pointermove", function (e) { if (drag) at(e); });
+    function end(e) {
+      if (e && e.pointerId != null) delete ptrs[e.pointerId];
+      if (Object.keys(ptrs).length < 2) pinch = null;
+      if (!drag || Object.keys(ptrs).length) return; drag = false; el.classList.remove("dragging"); hide();
+    }
+    function two() { var k = Object.keys(ptrs); return k.length >= 2 ? [ptrs[k[0]], ptrs[k[1]]] : null; }
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button > 0) return;
+      ptrs[e.pointerId] = { x: e.clientX }; try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      var t2 = two(), m = S.tlm;
+      if (t2 && m) {
+        var b = el.getBoundingClientRect(), mid = (t2[0].x + t2[1].x) / 2;
+        pinch = { d: Math.max(20, Math.abs(t2[0].x - t2[1].x)), n: m.v.n, f: Math.max(0, Math.min(1, (mid - b.left) / b.width)), s: m.v.s };
+        pinch.c = pinch.s + pinch.f * pinch.n; hide(); return;
+      }
+      drag = true; el.classList.add("dragging"); at(e);
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (ptrs[e.pointerId]) ptrs[e.pointerId].x = e.clientX;
+      var t2 = two();
+      if (pinch && t2 && S.tlm) {
+        var d = Math.max(20, Math.abs(t2[0].x - t2[1].x)), n = Math.max(14, Math.min(S.tlm.r.N, pinch.n * pinch.d / d)), b = el.getBoundingClientRect();
+        var mid = (t2[0].x + t2[1].x) / 2, f = Math.max(0, Math.min(1, (mid - b.left) / b.width));
+        setZoom(S.tlm.r, pinch.c - f * n, n); return;
+      }
+      if (drag && !pinch) at(e);
+    });
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { el.addEventListener(n, end); });
     el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    $("tl-reset").onclick = function () { if (S.tlm) setZoom(S.tlm.r, 0, S.tlm.r.N); };
+    /* мини-карта: перетаскивание рамки */
+    var mp = $("tl-map"), mdrag = false;
+    function mmove(e) {
+      var m = S.tlm; if (!m || !m.v.z) return;
+      var mm = mp.querySelector(".mm"); if (!mm) return;
+      var b = mm.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width));
+      setZoom(m.r, m.r.S + f * m.r.N - m.v.n / 2, m.v.n);
+    }
+    mp.addEventListener("pointerdown", function (e) { mdrag = true; try { mp.setPointerCapture(e.pointerId); } catch (x) {} mmove(e); });
+    mp.addEventListener("pointermove", function (e) { if (mdrag) mmove(e); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { mp.addEventListener(n, function () { mdrag = false; }); });
   })();
 
   /* ---------- экспорт в документ ---------- */
@@ -1253,11 +1341,31 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     }
   });
 
+  /* ---------- шторки настроек ---------- */
+  var ST = { start: ["Начало пяти лет", "st-lim", "s-start"], consec: ["Лимит подряд", "st-lim", "s-consec"], total: ["Лимит всего", "st-lim", "s-total"], pw: ["Пароль и защита", "st-pw", "pw-new"], data: ["Резервная копия и импорт", "st-data", null] };
+  function hideStUI() { $("st").hidden = true; lockScroll(); maybeReload(); }
+  function openSt(k) {
+    var d = ST[k]; if (!d) return;
+    $("st-title").textContent = d[0];
+    ["st-lim", "st-pw", "st-data"].forEach(function (id) { $(id).hidden = id !== d[1]; });
+    if (d[1] === "st-lim") { ["start", "consec", "total"].forEach(function (f) { $("lb-" + f).hidden = f !== k; }); $("lim-hint").hidden = k === "start"; say("s-msg", ""); fillSettings(true); }
+    if (d[1] === "st-pw") say("pw-msg", "");
+    if ($("st").hidden) { $("info").hidden = true; $("sheet").hidden = true; $("ex").hidden = true; $("st").hidden = false; pushLayer("st"); }
+    lockScroll();
+    if (d[2] && k !== "start") setTimeout(function () { var el = $(d[2]); if (el) el.focus(); }, 60);
+  }
+  function closeSt() { if ($("st").hidden) return; if (hState().layer === "st") history.back(); else hideStUI(); }
+  document.addEventListener("click", function (e) { var r = e.target.closest("[data-st]"); if (r) openSt(r.getAttribute("data-st")); });
+
   /* ---------- настройки ---------- */
-  function fillSettings() {
+  function fillSettings(force) {
     [["s-start", S.settings.start || ""], ["s-consec", S.settings.consecLimit], ["s-total", S.settings.totalLimit]].forEach(function (m) {
-      var el = $(m[0]); if (document.activeElement !== el) el.value = m[1];
+      var el = $(m[0]); if (force || document.activeElement !== el) el.value = m[1];
     });
+    $("sv-start").textContent = valid(S.settings.start) ? C.fmt(S.settings.start) : "не задана";
+    $("sv-consec").textContent = S.settings.consecLimit + " дн.";
+    $("sv-total").textContent = S.settings.totalLimit + " дн.";
+    $("sv-pw").textContent = "2FA вкл.";
   }
   function settingsRow(s) { return { user_id: S.uid, start_date: valid(s.start) ? s.start : null, consec_limit: s.consecLimit, total_limit: s.totalLimit }; }
   $("s-save").onclick = async function () {
@@ -1269,7 +1377,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     $("s-save").disabled = true;
     var ok = await write(function () { return sb.from("ac_settings").upsert(settingsRow(ns)); }, "Настройки сохранены.");
     $("s-save").disabled = false;
-    if (ok) { S.settings = ns; saveCache(); renderAll(); }
+    if (ok) { S.settings = ns; saveCache(); renderAll(); closeSt(); }
   };
 
   $("pw-go").onclick = async function () {
@@ -1364,7 +1472,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
   };
 
   /* ---------- шторки: «+» и подсказки «i» ---------- */
-  function lockScroll() { document.body.style.overflow = (!$("sheet").hidden || !$("info").hidden || !$("ex").hidden) ? "hidden" : ""; }
+  function lockScroll() { document.body.style.overflow = (!$("sheet").hidden || !$("info").hidden || !$("ex").hidden || !$("st").hidden) ? "hidden" : ""; }
   function sheetTab(t) {
     $("sh-trip").hidden = t !== "trip"; $("sh-plan").hidden = t !== "plan";
     $("sh-b-trip").setAttribute("aria-pressed", String(t === "trip")); $("sh-b-plan").setAttribute("aria-pressed", String(t === "plan"));
@@ -1401,6 +1509,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     if (!$("sheet").hidden && st.layer !== "sheet") hideSheetUI();
     if (!$("info").hidden && st.layer !== "info") hideInfoUI();
     if (!$("ex").hidden && st.layer !== "ex") hideExUI();
+    if (!$("st").hidden && st.layer !== "st") hideStUI();
     if (st.tab !== S.tab) setTab(st.tab);
   });
   $("tab-add").onclick = function () { resetTripForm(); say("tf-msg", ""); openSheet("trip"); };
@@ -1410,14 +1519,14 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
   document.addEventListener("click", function (e) {
     var ic = e.target.closest("[data-info]"); if (ic) { showInfo(ic.getAttribute("data-info")); return; }
     var cl = e.target.closest("[data-close]");
-    if (cl) { var cv = cl.getAttribute("data-close"); if (cv === "info") closeInfo(); else if (cv === "ex") closeEx(); else closeSheet(); }
+    if (cl) { var cv = cl.getAttribute("data-close"); if (cv === "info") closeInfo(); else if (cv === "ex") closeEx(); else if (cv === "st") closeSt(); else closeSheet(); }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeInfo(); closeEx(); closeSheet(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeInfo(); closeEx(); closeSt(); closeSheet(); } });
 
   /* ---------- обновление приложения ---------- */
   var reloadPending = false, reloading = false;
   function busy() {
-    if (!$("sheet").hidden || !$("info").hidden || !$("ex").hidden) return true;
+    if (!$("sheet").hidden || !$("info").hidden || !$("ex").hidden || !$("st").hidden) return true;
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     if (S.editT || S.editP) return true;
@@ -1439,7 +1548,7 @@ label.sw input:checked { background: var(--accent); } label.sw input:checked::af
     renderDashboard(r); renderTimeline(r); renderPlanner(); renderTrips(r); renderPeriods(); fillSettings();
   }
   document.addEventListener("click", function (e) {
-    if (e.target.closest("#go-settings")) { goTab("settings"); setTimeout(function () { $("s-start").focus(); }, 150); }
+    if (e.target.closest("#go-settings")) { goTab("settings"); setTimeout(function () { openSt("start"); }, 150); }
   });
 
   /* страница, оставленная открытой через полночь или Новый год, пересчитывает «сегодня» сама */
